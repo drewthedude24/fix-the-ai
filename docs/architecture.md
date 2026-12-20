@@ -18,7 +18,7 @@ Other folders in the plan:
 
 - `reference/`: the Python ML reference, its pytest tests and the golden JSON files it produces.
 - `levels/`: one JSON file per level.
-- `learn/` (planned): one Markdown file per concept.
+- `learn/`: one JSON file per concept, shown by the Learn page.
 - `scripts/` (planned): headless level checker.
 - `docs/`: this architecture page and the ML decision notes.
 
