@@ -25,27 +25,22 @@ The code accepts any shape, given as a list of layer sizes. That costs no extra 
 
 ## Squashing function
 
-| Option                                    | Parked  | Speed                             |
-| ----------------------------------------- | ------- | --------------------------------- |
-| tanh in every layer                       | 9 of 13 | baseline                          |
-| ReLU in hidden layers, tanh on the output | 8 of 13 | about 1.7x more rounds per second |
+**Chosen: tanh in every layer.**
 
-**Chosen: ReLU in the hidden layers, tanh on the output layer.**
+ReLU in the hidden layers was tried first, because most modern networks use it. It lost the bigger test, so the code went back to tanh.
 
-- The two are equally reliable within the noise of 13 runs each.
-- ReLU is cheaper to compute, so training does more rounds in the same time.
-- ReLU is what most modern networks use, so the Learn pages teach what players will meet elsewhere.
-- The output layer keeps tanh because steering and gas must stay between -1 and 1.
+| Hidden layers | Parked   | Median rounds to park | Seconds per round |
+| ------------- | -------- | --------------------- | ----------------- |
+| tanh          | 17 of 21 | 75                    | 0.042             |
+| ReLU          | 10 of 21 | 100                   | 0.029             |
+
+- tanh parks far more often.
+- ReLU rounds are about 1.45 times faster, but it needs more rounds, so the time to park is about the same.
+- The first comparison used 13 runs each and looked like a tie. That was too few runs to tell.
 
 ## Limits of these numbers
 
-- Small samples, one laptop, throwaway prototype code.
-- Six of the tanh runs were cut off near round 85 because the laptop was overloaded, so tanh's count is a slight undercount.
-- The speed figure comes from one batch where both ran side by side.
-- ReLU was run with training settings that were tuned for tanh.
+- One laptop, throwaway prototype code, one brain training alone with a 200 round limit.
+- ReLU was run with training settings that were tuned for tanh. Tuning for ReLU might close the gap. That was not tried.
 
 These will be measured again by the level checker once the real training code exists.
-
-## Update, later on 2026-12-20
-
-More runs changed the picture. With 21 trainings each, tanh parked 17 times and ReLU 10. ReLU is about 1.45 times faster per round, not 1.7, and it needs more rounds, so "equally reliable" above was wrong. It came from too few runs. The numbers are in decision 002, and the squashing function choice is open again.
