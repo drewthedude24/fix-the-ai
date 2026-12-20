@@ -3,6 +3,7 @@ import { WIN_PARKED } from '../../levels/trainer'
 import type { Level } from '../../levels/types'
 import { better } from '../../workers/history'
 import { useTraining } from '../../workers/useTraining'
+import { saveStars } from '../stars'
 import BrainView from './BrainView'
 import styles from './LevelScreen.module.css'
 import ParkingLot from './ParkingLot'
@@ -23,12 +24,20 @@ export default function LevelScreen({ level }: { level: Level }) {
   const won = !running && shown !== undefined && shown.parked >= WIN_PARKED
   const stars = tries <= 1 ? 3 : tries <= 3 ? 2 : 1
 
+  useEffect(() => {
+    if (won) saveStars(level.id, stars)
+  }, [won, level, stars])
+
   let line = level.lines.broken
   if (running) line = 'Practicing...'
   if (won) line = level.lines.fixed
 
   return (
     <main className={styles.page}>
+      <nav>
+        <a href="#/">All levels</a> ·{' '}
+        <a href={`#/learn/${level.learn}`}>Learn: {level.concept}</a>
+      </nav>
       <h1>{level.name}</h1>
       <p>{level.goal}</p>
       <ParkingLot weights={shown?.weights ?? null} />

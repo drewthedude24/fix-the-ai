@@ -12,6 +12,22 @@ export interface Level {
   controls: string[]
   /** What the character says before and after it is fixed. */
   lines: { broken: string; fixed: string }
+  /** The idea this level teaches, as shown to the player, for example "Reward hacking". */
+  concept: string
+  /** Id of this concept's Learn page: the file name in learn/ without .json. */
+  learn: string
+}
+
+/** One Learn page, loaded from a JSON file in learn/. Data only, never code. */
+export interface Lesson {
+  id: string
+  title: string
+  /** One or two sentences a beginner can read in ten seconds. */
+  summary: string
+  sections: { heading: string; paragraphs: string[] }[]
+  /** What this page leaves out or simplifies, said honestly. */
+  simplified: string
+  sources: { label: string; url: string }[]
 }
 
 /** What the trainer reports each time it tests the brain. */

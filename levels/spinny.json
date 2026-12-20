@@ -4,6 +4,8 @@
   "goal": "Teach Spinny to park between the lines.",
   "rewards": { "moving": 10, "closer": 0, "inside": 0, "crashing": -10 },
   "controls": ["moving", "closer", "inside", "crashing"],
+  "concept": "Reward hacking",
+  "learn": "reward-hacking",
   "lines": {
     "broken": "Wheee! You said moving is good, so I never stop!",
     "fixed": "Ohhh, you wanted me in the box. Parked it!"
