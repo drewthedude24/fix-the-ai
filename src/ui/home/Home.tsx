@@ -4,8 +4,6 @@ import styles from './Home.module.css'
 
 /** Levels being made. Delete an entry here when its real level is added to LEVELS. */
 const COMING_SOON = [
-  { name: 'Espresso', concept: 'Learning rate' },
-  { name: 'Crammer', concept: 'Overfitting' },
   { name: 'Professor Woof', concept: 'Class imbalance' },
 ]
 
