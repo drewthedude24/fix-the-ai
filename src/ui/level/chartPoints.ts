@@ -1,30 +1,62 @@
 import type { Progress } from '../../levels/types'
 
 export const MAX_ROUND = 200
-export const LEFT = 10
+export const LEFT = 34
 export const TOP = 10
-export const WIDTH = 280
+export const WIDTH = 232
 export const HEIGHT = 100
 
-/** The two lines as SVG point lists. Score fills the height from its lowest to its highest value. */
+/** The score axis always covers at least 0 to 10, so the first points do not stretch it. */
+const MIN_LOW = 0
+const MIN_HIGH = 10
+
+/** Round step for the axis: 1, 2 or 5 times a power of ten, giving about 4 gaps. */
+function niceStep(range: number): number {
+  const raw = range / 4
+  const magnitude = 10 ** Math.floor(Math.log10(raw))
+  return [1, 2, 5, 10].map((m) => m * magnitude).find((s) => s >= raw) ?? raw
+}
+
+/**
+ * The two lines as SVG point lists, plus the score axis labels and the newest point.
+ * The score axis only moves when a score leaves it, and then to the next round numbers,
+ * so earlier points stay put almost always.
+ */
 export function chartPoints(history: Progress[]): {
   score: string
   parked: string
+  ticks: { value: number; y: number }[]
+  latest: { x: number; scoreY: number; parkedY: number } | null
 } {
   const scores = history.map((p) => p.score)
-  const low = Math.min(...scores)
-  const high = Math.max(...scores)
+  const rawLow = Math.min(MIN_LOW, ...scores)
+  const rawHigh = Math.max(MIN_HIGH, ...scores)
+  const step = niceStep(rawHigh - rawLow)
+  const low = Math.floor(rawLow / step) * step
+  const high = Math.ceil(rawHigh / step) * step
+
   const x = (p: Progress) => LEFT + (p.round / MAX_ROUND) * WIDTH
   const y = (share: number) => TOP + (1 - share) * HEIGHT
-  const point = (px: number, py: number) => `${px},${py}`
+  const scoreY = (score: number) => y((score - low) / (high - low))
+  const list = (yOf: (p: Progress) => number) =>
+    history.map((p) => `${x(p)},${yOf(p)}`).join(' ')
+
+  const ticks = []
+  for (let value = low; value <= high + step / 2; value += step) {
+    ticks.push({ value, y: scoreY(value) })
+  }
+  const newest = history.at(-1)
 
   return {
-    // A flat score line sits in the middle.
-    score: history
-      .map((p) =>
-        point(x(p), y(high === low ? 0.5 : (p.score - low) / (high - low))),
-      )
-      .join(' '),
-    parked: history.map((p) => point(x(p), y(p.parked))).join(' '),
+    score: list((p) => scoreY(p.score)),
+    parked: list((p) => y(p.parked)),
+    ticks,
+    latest: newest
+      ? {
+          x: x(newest),
+          scoreY: scoreY(newest.score),
+          parkedY: y(newest.parked),
+        }
+      : null,
   }
 }

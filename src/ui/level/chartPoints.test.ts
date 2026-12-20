@@ -8,12 +8,10 @@ function progress(round: number, score: number, parked: number): Progress {
 
 describe('chartPoints', () => {
   it('has no points for an empty history', () => {
-    expect(chartPoints([])).toEqual({ score: '', parked: '' })
-  })
-
-  it('puts the lowest score at the bottom and the highest at the top', () => {
-    const { score } = chartPoints([progress(0, -5, 0), progress(200, 15, 1)])
-    expect(score).toBe('10,110 290,10')
+    const empty = chartPoints([])
+    expect(empty.score).toBe('')
+    expect(empty.parked).toBe('')
+    expect(empty.latest).toBeNull()
   })
 
   it('puts parked 100% at the top and 0% at the bottom', () => {
@@ -21,7 +19,25 @@ describe('chartPoints', () => {
     expect(parked).toBe('150,110 150,10')
   })
 
-  it('draws a flat score in the middle', () => {
-    expect(chartPoints([progress(0, 7, 0)]).score).toBe('10,60')
+  it('labels the score axis with round numbers that cover the scores', () => {
+    const { ticks } = chartPoints([progress(0, -5, 0), progress(200, 15, 1)])
+    expect(ticks.map((t) => t.value)).toEqual([-5, 0, 5, 10, 15])
+    expect(ticks[0].y).toBe(110)
+    expect(ticks[4].y).toBe(10)
+  })
+
+  it('keeps earlier points where they are while scores stay inside the axis', () => {
+    const first = chartPoints([progress(0, 1, 0), progress(5, 4, 0)])
+    const later = chartPoints([
+      progress(0, 1, 0),
+      progress(5, 4, 0),
+      progress(10, 9, 0),
+    ])
+    expect(later.score.startsWith(first.score)).toBe(true)
+  })
+
+  it('marks the newest point', () => {
+    const { latest } = chartPoints([progress(0, 0, 0), progress(100, 10, 0.5)])
+    expect(latest).toEqual({ x: 150, scoreY: 10, parkedY: 60 })
   })
 })
