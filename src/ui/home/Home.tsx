@@ -6,7 +6,6 @@ import styles from './Home.module.css'
 const COMING_SOON = [
   { name: 'Espresso', concept: 'Learning rate' },
   { name: 'Crammer', concept: 'Overfitting' },
-  { name: 'Professor Woof', concept: 'Class imbalance' },
 ]
 
 function Stars({ count }: { count: number }) {
