@@ -1,0 +1,42 @@
+{
+  "id": "learning-rate",
+  "title": "Learning rate",
+  "summary": "The learning rate is how big a step an AI takes each time it fixes a mistake. Too big and it jumps past the answer. Too small and it barely moves.",
+  "sections": [
+    {
+      "heading": "Learning is many small fixes",
+      "paragraphs": [
+        "Espresso learns by gradient descent. It looks at how wrong its curve is on the practice dots. It works out which way to nudge each number in its brain to be a little less wrong. Then it nudges them all.",
+        "The learning rate says how far to nudge. It is one number, and the AI does not choose it. You do."
+      ]
+    },
+    {
+      "heading": "What happened to Espresso",
+      "paragraphs": [
+        "Espresso started on eight cups of coffee. Each cup doubles the step, so its steps were huge. Every time it saw its curve was too low, it jumped so far that the curve ended up too high. Then it jumped back down, too far again.",
+        "That is why the board filled with curves on both sides of the dots and never one curve on them. Espresso was trying hard. It just kept overshooting.",
+        "With zero cups the opposite happened. The steps were so tiny that after 200 rounds the curve had hardly moved. About three to six cups was the sweet spot. Each step was big enough to make progress and small enough to land."
+      ]
+    },
+    {
+      "heading": "The same thing in real AI",
+      "paragraphs": [
+        "Google's machine learning course describes both problems. A rate that is too small takes too many steps to get there. A rate that is too large never settles and bounces around the best answer.",
+        "People who train real models try a few learning rates and watch the loss. A loss that jumps up and down is a sign the rate is too high. A loss that creeps down very slowly is a sign it is too low."
+      ]
+    },
+    {
+      "heading": "Why there is no perfect number",
+      "paragraphs": [
+        "The right learning rate depends on the problem. Eight cups was far too many for Espresso, but a different curve or a different brain would have a different sweet spot. That is why it is something you tune by trying."
+      ]
+    }
+  ],
+  "simplified": "Espresso has a tiny brain with one input, 8 hidden neurons and one output. It learns a made up curve from 20 dots with plain gradient descent, the simplest kind. Real systems learn from millions of examples and usually use fancier methods that change the step size as they go, which hides some of the bouncing you saw here. The coffee slider is just a friendly way to pick the rate: each cup doubles it, and 7 cups is a rate of 1.",
+  "sources": [
+    {
+      "label": "Google Machine Learning Crash Course, Linear regression: Hyperparameters",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters"
+    }
+  ]
+}
