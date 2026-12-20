@@ -1,18 +1,92 @@
-/* Shared colors. Every screen uses these variables. */
+/*
+ * The game's small design system. Every screen builds with these.
+ * Colours: dark room, warm yellow for Spinny and the main action,
+ * green for good / positive, red for bad / negative, blue for info.
+ */
 :root {
-  --bg: #191919;
-  --panel: #1f1f1f;
+  --bg: #191919; /* page */
+  --panel: #1f1f1f; /* cards */
+  --panel-raised: #2a2a2a; /* things inside cards: tiles, slider tracks */
   --border: #333;
   --text: #eee;
   --text-dim: #aaa;
-  --accent: #fac775;
+  --accent: #fac775; /* Spinny yellow, the main button */
+  --good: #5dcaa5;
+  --bad: #f08a7a;
+  --info: #85b7eb;
+
+  --text-small: 14px;
+  --text-big: 34px; /* page titles */
+  --font-fun:
+    ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; /* headings */
+
+  --radius: 14px;
+  --radius-small: 8px;
+  --shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 20% -10%, #2b2618 0, transparent 45%), var(--bg);
   color: var(--text);
   font:
     16px/1.5 system-ui,
     sans-serif;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  font-family: var(--font-fun);
+  line-height: 1.2;
+}
+
+a {
+  color: var(--info);
+}
+
+:focus-visible {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+/* A card. Use for any boxed group of content. */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+/* The one main action on a screen. */
+.primary {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font: 700 18px var(--font-fun);
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius-small);
+  box-shadow: 0 4px 0 #b8893a;
+  cursor: pointer;
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s,
+    filter 0.15s;
+}
+
+.primary:hover {
+  filter: brightness(1.08);
+}
+
+.primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b8893a;
 }
