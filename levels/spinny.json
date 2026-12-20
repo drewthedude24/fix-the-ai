@@ -2,6 +2,8 @@
   "id": "spinny",
   "name": "Spinny",
   "world": "parking",
+  "tagline": "Should park. Spins instead.",
+  "clue": "look at what earns points",
   "goal": "Teach Spinny to park between the lines.",
   "settings": { "moving": 10, "closer": 0, "inside": 0, "crashing": -10 },
   "controls": [

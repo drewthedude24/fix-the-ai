@@ -1,8 +1,9 @@
 import { LESSONS } from '../../levels/lessons'
 import { LEVELS } from '../../levels/levels'
 import styles from './Learn.module.css'
+import Picture from './Picture'
 
-/** One Learn page, found by id. */
+/** One Learn page, found by id: a few picture steps, then the small print. */
 export default function Learn({ id }: { id: string }) {
   const lesson = LESSONS.find((lesson) => lesson.id === id)
 
@@ -19,23 +20,33 @@ export default function Learn({ id }: { id: string }) {
 
   return (
     <main className={styles.page}>
-      <a href="#/">All levels</a>
+      <a href="#/">← All levels</a>
       <h1>{lesson.title}</h1>
       <p className={styles.summary}>{lesson.summary}</p>
-      {lesson.sections.map((section) => (
-        <section key={section.heading}>
-          <h2>{section.heading}</h2>
-          {section.paragraphs.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-        </section>
+
+      <ol className={styles.steps}>
+        {lesson.sections.map((section) => (
+          <li key={section.heading} className={styles.step}>
+            {section.picture && <Picture name={section.picture} />}
+            <div>
+              <h2>{section.heading}</h2>
+              {section.paragraphs.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      {levels.map((level) => (
+        <a key={level.id} className={styles.play} href={`#/level/${level.id}`}>
+          Play {level.name}
+        </a>
       ))}
-      <aside className={styles.simplified}>
-        <h2>What we simplified</h2>
+
+      <details className={styles.small}>
+        <summary>What we simplified, and sources</summary>
         <p>{lesson.simplified}</p>
-      </aside>
-      <section>
-        <h2>Sources</h2>
         <ul>
           {lesson.sources.map((source) => (
             <li key={source.url}>
@@ -45,12 +56,7 @@ export default function Learn({ id }: { id: string }) {
             </li>
           ))}
         </ul>
-      </section>
-      {levels.map((level) => (
-        <a key={level.id} className={styles.play} href={`#/level/${level.id}`}>
-          Play the level: {level.name}
-        </a>
-      ))}
+      </details>
     </main>
   )
 }

@@ -1,52 +1,71 @@
 import { LEVELS } from '../../levels/levels'
 import { getStars } from '../stars'
 import styles from './Home.module.css'
+import LevelArt from './LevelArt'
 
-/** Levels being made. Delete an entry here when its real level is added to LEVELS. */
+/** Not playable yet. Delete an entry here when its real level is added to LEVELS. */
 const COMING_SOON = [
-  { name: 'Espresso', concept: 'Learning rate' },
-  { name: 'Crammer', concept: 'Overfitting' },
-  { name: 'Professor Woof', concept: 'Class imbalance' },
+  { id: 'woof', name: 'Professor Woof', tagline: 'Calls every animal a dog.' },
+  {
+    id: 'espresso',
+    name: 'Espresso',
+    tagline: 'Learns too fast. Forgets everything.',
+  },
+  {
+    id: 'crammer',
+    name: 'Crammer',
+    tagline: 'Aces practice. Fails every real test.',
+  },
+  {
+    id: 'maker',
+    name: 'Your broken AI',
+    tagline: 'Build a level and share it.',
+  },
 ]
 
-function Stars({ count }: { count: number }) {
-  return (
-    <span className={styles.stars} aria-label={`${count} of 3 stars`}>
-      {[1, 2, 3].map((n) => (n <= count ? '★' : '☆'))}
-    </span>
-  )
-}
-
-/** The home page: every level to pick from. */
+/** The home page: every broken AI to pick from. */
 export default function Home() {
+  const stars = LEVELS.map((level) => getStars(level.id))
+  const fixed = stars.filter((count) => count > 0).length
+
   return (
     <main className={styles.page}>
-      <header>
-        <h1>Fix the AI</h1>
-        <p className={styles.intro}>
-          Every AI here learned the wrong thing. Fix what it&apos;s rewarded for
-          and watch it learn again.
-        </p>
+      <header className={styles.header}>
+        <h1>Choose a broken AI</h1>
+        <span>
+          {fixed} of {LEVELS.length} fixed
+        </span>
       </header>
 
       <div className={styles.grid}>
-        {LEVELS.map((level) => (
+        {LEVELS.map((level, i) => (
           <a
             key={level.id}
             href={`#/level/${level.id}`}
             className={styles.card}
           >
-            <h2>{level.name}</h2>
-            <p>{level.goal}</p>
-            <span className={styles.tag}>{level.concept}</span>
-            <Stars count={getStars(level.id)} />
+            <LevelArt id={level.id} />
+            <div>
+              <p className={styles.name}>{level.name}</p>
+              <p>{level.tagline}</p>
+              {stars[i] > 0 ? (
+                <p className={styles.fixed}>
+                  {'★'.repeat(stars[i])} Fixed: {level.concept.toLowerCase()}
+                </p>
+              ) : (
+                <p className={styles.status}>Clue: {level.clue}</p>
+              )}
+            </div>
           </a>
         ))}
         {COMING_SOON.map((level) => (
-          <div key={level.name} className={`${styles.card} ${styles.soon}`}>
-            <h2>{level.name}</h2>
-            <p>Coming soon</p>
-            <span className={styles.tag}>{level.concept}</span>
+          <div key={level.id} className={`${styles.card} ${styles.soon}`}>
+            <LevelArt id={level.id} />
+            <div>
+              <p className={styles.name}>{level.name}</p>
+              <p>{level.tagline}</p>
+              <p className={styles.status}>Coming soon</p>
+            </div>
           </div>
         ))}
       </div>

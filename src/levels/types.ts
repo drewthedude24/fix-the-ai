@@ -18,6 +18,10 @@ export interface Level {
   name: string
   /** Which world the level is played in, a key of TRAINERS and VIEWS. */
   world: string
+  /** A few words for the home page card: what it should do and what it does instead. */
+  tagline: string
+  /** A hint shown on the home page card until the level is fixed. */
+  clue: string
   /** One sentence telling the player what the AI should do. */
   goal: string
   /** Setting values before the player changes anything. This is what is broken. */
@@ -42,7 +46,8 @@ export interface Lesson {
   title: string
   /** One or two sentences a beginner can read in ten seconds. */
   summary: string
-  sections: { heading: string; paragraphs: string[] }[]
+  /** Short steps. `picture` names a drawing in src/ui/learn/Picture.tsx. */
+  sections: { heading: string; paragraphs: string[]; picture?: string }[]
   /** What this page leaves out or simplifies, said honestly. */
   simplified: string
   sources: { label: string; url: string }[]

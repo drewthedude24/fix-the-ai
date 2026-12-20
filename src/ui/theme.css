@@ -20,6 +20,9 @@
   --font-fun:
     ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; /* headings */
 
+  --font-hand:
+    'Patrick Hand', var(--font-fun); /* Learn pages: reads like a friend's notes */
+
   --radius: 14px;
   --radius-small: 8px;
   --shadow: 0 10px 30px rgb(0 0 0 / 35%);

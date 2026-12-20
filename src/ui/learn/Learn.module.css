@@ -1,39 +1,101 @@
 .page {
-  max-width: 40rem;
+  max-width: 44rem;
   margin: 0 auto;
   padding: 1.5rem 1rem 3rem;
-  line-height: 1.7;
-}
-
-.page h1 {
-  font-size: var(--text-big);
-  color: var(--accent);
-  line-height: 1.2;
+  font: 21px/1.4 var(--font-hand);
 }
 
 .page a {
   color: var(--accent);
 }
 
-.summary {
-  color: var(--text-dim);
-  font-size: 1.15rem;
+.page h1 {
+  margin: 1rem 0 0.25rem;
+  font-size: var(--text-big);
+  color: var(--accent);
 }
 
-.simplified {
-  margin: 2rem 0;
-  padding: 0 1rem;
+.summary {
+  margin: 0 0 1.5rem;
+  font-size: 1.2rem;
+  color: var(--text-dim);
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+/* One step: its picture beside a heading and a sentence or two. */
+.step {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--info);
+  border-radius: 12px;
+  counter-increment: step;
+}
+
+.step svg {
+  display: block;
+  width: 100%;
   border-radius: var(--radius-small);
+}
+
+.step h2 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.step h2::before {
+  content: counter(step) '. ';
+  color: var(--accent);
+}
+
+.step p {
+  margin: 0 0 6px;
+  color: var(--text-dim);
+}
+
+@media (max-width: 560px) {
+  .step {
+    grid-template-columns: 1fr;
+  }
 }
 
 .play {
   display: inline-block;
-  margin-top: 1.5rem;
-  padding: 0.6rem 1.2rem;
-  border: 1px solid var(--accent);
+  margin: 1.5rem 0;
+  padding: 0.6rem 1.4rem;
+  font-weight: 700;
+  color: var(--bg) !important;
+  background: var(--accent);
   border-radius: var(--radius-small);
   text-decoration: none;
+}
+
+.small {
+  font-size: var(--text-small);
+  color: var(--text-dim);
+}
+
+.small summary {
+  cursor: pointer;
+}
+
+.page h1,
+.page h2 {
+  font-family: inherit;
+}
+
+/* A step with no picture uses the full width. */
+.step > div:only-child {
+  grid-column: 1 / -1;
 }
