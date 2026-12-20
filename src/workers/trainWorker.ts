@@ -1,9 +1,9 @@
-import { MAX_ROUNDS, train } from '../levels/trainer'
+import { TRAINERS } from '../levels/trainers'
 import type { FromWorker, ToWorker } from '../levels/types'
 
 self.onmessage = (event: MessageEvent<ToWorker>) => {
-  const { rewards, seed } = event.data
-  train(rewards, seed, MAX_ROUNDS, (progress) => {
+  const { world, settings, seed } = event.data
+  TRAINERS[world].train(settings, seed, (progress) => {
     const message: FromWorker = { type: 'progress', progress }
     self.postMessage(message)
   })

@@ -2,18 +2,18 @@ import { expect, test } from 'vitest'
 import type { Progress } from '../levels/types'
 import { addReport, better, bestPerRound } from './history'
 
-function report(round: number, parked: number, score: number): Progress {
-  return { round, parked, score, weights: new Float64Array(0) }
+function report(round: number, success: number, score: number): Progress {
+  return { round, success, score, weights: new Float64Array(0) }
 }
 
-test('better prefers the brain that parked more often', () => {
+test('better prefers the brain that succeeded more often', () => {
   const a = report(10, 0.8, 1)
   const b = report(10, 0.9, 0)
   expect(better(a, b)).toBe(b)
   expect(better(b, a)).toBe(b)
 })
 
-test('better breaks a parked tie with the higher score', () => {
+test('better breaks a success tie with the higher score', () => {
   const a = report(10, 0.5, 2)
   const b = report(10, 0.5, 3)
   expect(better(a, b)).toBe(b)
@@ -38,7 +38,7 @@ test('bestPerRound shows a round only once every worker reported it', () => {
   rounds = addReport(rounds, report(5, 0.2, 1))
   const shown = bestPerRound(rounds, 2, false)
   expect(shown.map((p) => p.round)).toEqual([0])
-  expect(shown[0].parked).toBe(0.1)
+  expect(shown[0].success).toBe(0.1)
 })
 
 test('bestPerRound shows unfinished rounds when asked for all', () => {

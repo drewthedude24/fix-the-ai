@@ -1,15 +1,33 @@
 // Contracts between the layers. See docs/architecture.md.
 
+/** One setting the player may change, shown as a slider. */
+export interface Control {
+  /** Key of this setting in `Level.settings`. */
+  name: string
+  label: string
+  /** A few words saying what the setting does. */
+  hint: string
+  min: number
+  max: number
+  step: number
+}
+
 /** One level, loaded from a JSON file in levels/. Data only, never code. */
 export interface Level {
   id: string
   name: string
+  /** Which world the level is played in, a key of TRAINERS and VIEWS. */
+  world: string
   /** One sentence telling the player what the AI should do. */
   goal: string
-  /** Points per event before the player changes anything. This is what is broken. */
-  rewards: Record<string, number>
-  /** Which rewards the player is allowed to change. */
-  controls: string[]
+  /** Setting values before the player changes anything. This is what is broken. */
+  settings: Record<string, number>
+  /** The settings the player is allowed to change. */
+  controls: Control[]
+  /** The heading over the sliders, for example "What Spinny gets points for". */
+  controlsTitle: string
+  /** What a successful test is called on the graph, for example "Parked". */
+  successWord: string
   /** What the character says before and after it is fixed. */
   lines: { broken: string; fixed: string }
   /** The idea this level teaches, as shown to the player, for example "Reward hacking". */
@@ -36,18 +54,33 @@ export interface Progress {
   round: number
   /** Average score over the test attempts. */
   score: number
-  /** Share of test attempts that ended parked, from 0 to 1. */
-  parked: number
+  /** Share of test attempts that succeeded, from 0 to 1. */
+  success: number
   weights: Float64Array
 }
 
 /** Sent to a training worker. To stop early, the screen ends the worker. */
 export interface ToWorker {
-  rewards: Record<string, number>
+  world: string
+  settings: Record<string, number>
   seed: number
+}
+
+/**
+ * One world's trainer. It reports every 5 rounds, up to 200 rounds, where a
+ * round is whatever unit of practice the world chooses.
+ */
+export interface Trainer {
+  train: (
+    settings: Record<string, number>,
+    seed: number,
+    report: (progress: Progress) => void,
+  ) => void
+  /** The share of tests that must succeed to win, from 0 to 1. */
+  winAt: number
 }
 
 export type FromWorker =
   | { type: 'progress'; progress: Progress }
-  /** Training is over: the brain parked often enough, or the rounds ran out. */
+  /** Training is over: the brain succeeded often enough, or the rounds ran out. */
   | { type: 'done' }

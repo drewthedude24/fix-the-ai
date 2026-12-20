@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { WIN_PARKED } from '../levels/trainer'
+import { TRAINERS } from '../levels/trainers'
 import type { FromWorker, Progress, ToWorker } from '../levels/types'
 import { addReport, bestPerRound } from './history'
 
 const WORKERS = 6
 
-export function useTraining() {
+export function useTraining(world: string) {
   const [rounds, setRounds] = useState<Progress[][]>([])
   const [won, setWon] = useState(false)
   const [running, setRunning] = useState(false)
@@ -19,7 +19,7 @@ export function useTraining() {
   }, [])
 
   const start = useCallback(
-    (rewards: Record<string, number>) => {
+    (settings: Record<string, number>) => {
       stopAll()
       setRounds([])
       setWon(false)
@@ -41,8 +41,8 @@ export function useTraining() {
             setRounds((r) => addReport(r, message.progress))
             return
           }
-          // One brain parked well enough: the others are not needed.
-          if (last && last.parked >= WIN_PARKED) {
+          // One brain succeeded often enough: the others are not needed.
+          if (last && last.success >= TRAINERS[world].winAt) {
             stopAll()
             setWon(true)
             setRunning(false)
@@ -53,13 +53,13 @@ export function useTraining() {
             setRunning(false)
           }
         }
-        const input: ToWorker = { rewards, seed }
+        const input: ToWorker = { world, settings, seed }
         worker.postMessage(input)
         workers.push(worker)
       }
       workersRef.current = workers
     },
-    [stopAll],
+    [stopAll, world],
   )
 
   useEffect(() => () => stopAll(), [stopAll])

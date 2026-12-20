@@ -14,7 +14,7 @@ golden.cases.forEach((c, i) => {
     c.reports.forEach((expected, r) => {
       expect(reports[r].round).toBe(expected.round)
       expect(reports[r].score).toBeCloseTo(expected.score, 9)
-      expect(reports[r].parked).toBeCloseTo(expected.parked, 9)
+      expect(reports[r].success).toBeCloseTo(expected.parked, 9)
     })
     expect(weights.length).toBe(c.weights.length)
     c.weights.forEach((expected, w) => {

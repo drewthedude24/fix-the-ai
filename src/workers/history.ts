@@ -3,10 +3,10 @@ import type { Progress } from '../levels/types'
 /** Same as TEST_EVERY in trainer.ts: a report every 5 practice rounds. */
 const REPORT_EVERY = 5
 
-/** The one that parked more often. On a tie, the one with the higher score. */
+/** The one that succeeded more often. On a tie, the one with the higher score. */
 export function better(a: Progress, b: Progress): Progress {
-  if (a.parked !== b.parked) {
-    return a.parked > b.parked ? a : b
+  if (a.success !== b.success) {
+    return a.success > b.success ? a : b
   }
   return a.score >= b.score ? a : b
 }
