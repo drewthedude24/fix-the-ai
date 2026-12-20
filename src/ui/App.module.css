@@ -1,0 +1,10 @@
+.page {
+  max-width: 720px;
+  margin: 15vh auto;
+  padding: 0 16px;
+  text-align: center;
+}
+
+.status {
+  color: var(--text-dim);
+}
