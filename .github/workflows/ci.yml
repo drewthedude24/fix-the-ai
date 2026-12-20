@@ -24,6 +24,16 @@ jobs:
         with:
           path: dist
 
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r reference/requirements.txt
+      - run: pytest reference
+
   deploy:
     if: github.ref == 'refs/heads/main'
     needs: check
