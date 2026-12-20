@@ -1,0 +1,18 @@
+/* Shared colors. Every screen uses these variables. */
+:root {
+  --bg: #191919;
+  --panel: #1f1f1f;
+  --border: #333;
+  --text: #eee;
+  --text-dim: #aaa;
+  --accent: #fac775;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
