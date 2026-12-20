@@ -1,6 +1,6 @@
 # Decision 002: the parking lot and how Spinny trains
 
-Status: written by the Python reference code on 2026-12-20. Applies to `reference/parking_lot.py`, `reference/es.py` and `reference/train_spinny.py`.
+Status: decided on 2026-12-20. Applies to `reference/parking_lot.py`, `reference/es.py` and `reference/train_spinny.py`.
 
 ## What had to be decided
 
@@ -73,7 +73,26 @@ Correct fix (moving 0, closer 10, inside 10, crashing -10):
 | 4    | 200    | 0%     | 0%      | 2.04  | 3.8     |
 | 5    | 200    | 0%     | 2%      | 1.88  | 3.8     |
 
-The fix parked in 2 of 5 runs. The prototype with tanh parked more often, so this is lower than hoped. I tried one change, starting numbers times 0.5 instead of 0.3. It also parked in 2 of 5 runs (seeds 3 and 4), so the starting size is not the cause and the code keeps 0.3.
+The fix parked in 2 of 5 runs, which is lower than hoped. Starting numbers times 0.5 instead of 0.3 also parked in 2 of 5 runs (seeds 3 and 4), so the starting size is not the cause and the code keeps 0.3.
+
+### Is it a porting mistake?
+
+No. The same 12 brains were driven in this Python and in the prototype (switched to ReLU). Scores and final positions matched to 14 decimal places, crashes included.
+
+### ReLU against tanh, with more runs
+
+The prototype is about 30 times faster than this Python, so the bigger test ran there: one brain training alone, correct rewards, 200 round limit, 21 runs each.
+
+| Hidden layers | Parked   | Median rounds to park | Seconds per round |
+| ------------- | -------- | --------------------- | ----------------- |
+| tanh          | 17 of 21 | 75                    | 0.042             |
+| ReLU          | 10 of 21 | 100                   | 0.029             |
+
+ReLU rounds are about 1.45 times faster, so when it parks it takes about the same time as tanh. It parks about half as often.
+
+In the game six brains train at once, which hides most of this. At these rates at least one of six parks about 98% of the time with ReLU and more than 99.9% with tanh.
+
+This reopens the squashing function choice in decision 001. Nothing in the parking lot or the training loop depends on it.
 
 ## Limits of these numbers
 

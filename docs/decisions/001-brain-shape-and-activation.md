@@ -45,3 +45,7 @@ The code accepts any shape, given as a list of layer sizes. That costs no extra 
 - ReLU was run with training settings that were tuned for tanh.
 
 These will be measured again by the level checker once the real training code exists.
+
+## Update, later on 2026-12-20
+
+More runs changed the picture. With 21 trainings each, tanh parked 17 times and ReLU 10. ReLU is about 1.45 times faster per round, not 1.7, and it needs more rounds, so "equally reliable" above was wrong. It came from too few runs. The numbers are in decision 002, and the squashing function choice is open again.
