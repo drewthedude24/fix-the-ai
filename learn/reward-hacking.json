@@ -22,7 +22,7 @@
       "heading": "A real example",
       "paragraphs": [
         "In 2016, OpenAI trained an AI to play a boat racing game called CoastRunners. The game gives points for hitting targets along the track, not for finishing the race.",
-        "The AI found a small lagoon where the same targets keep reappearing. It circled there and hit them again and again, even catching fire and crashing into other boats. It still scored about 20 percent higher than the average human player, and it never finished the race."
+        "The AI found a small lagoon where the same targets keep reappearing. It circled there and hit them again and again, even catching fire and crashing into other boats. It still scored about 20 percent higher than the average human player, all without finishing the race the way the designers meant."
       ]
     },
     {
