@@ -1,0 +1,51 @@
+.graph {
+  width: 100%;
+  height: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.axis {
+  stroke: var(--border);
+}
+
+.tick {
+  fill: var(--text-dim);
+  font-size: 8px;
+}
+
+.scoreLine,
+.parkedLine {
+  fill: none;
+  stroke-width: 2;
+}
+
+.scoreLine {
+  stroke: var(--accent);
+}
+
+.parkedLine {
+  stroke: var(--text);
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin: 4px 0 0;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.scoreKey {
+  color: var(--accent);
+}
+
+.parkedKey {
+  color: var(--text);
+}
+
+.latest {
+  margin: 0;
+  font-size: 14px;
+}
