@@ -1,0 +1,81 @@
+import math
+
+from parking_lot import (
+    CONES,
+    LOT_HEIGHT,
+    PARKED_CAR,
+    RAY_REACH,
+    SPOT_X,
+    SPOT_Y,
+    Car,
+    has_crashed,
+    inside_lines,
+    is_parked,
+    new_car,
+    ray_distance,
+    senses,
+    step,
+)
+from rng import make_random
+
+
+def test_ray_at_a_wall_gives_the_distance_to_it():
+    # From (10, 4) pointing straight down, the bottom wall is 16 - 4 = 12 away, past the reach.
+    # Pointing straight up, the top wall is 4 away.
+    assert math.isclose(ray_distance(10, 4, -math.pi / 2), 4)
+    assert ray_distance(10, 4, math.pi / 2) == RAY_REACH
+
+
+def test_ray_at_the_parked_car_stops_at_it():
+    # The parked car's left side is at x = 22.6. From (20, 4.5) pointing right it is 2.6 away.
+    assert math.isclose(ray_distance(20, 4.5, 0), PARKED_CAR[0] - 20)
+
+
+def test_ray_at_a_cone_stops_at_its_edge():
+    # Cone centre (15, 7.3), radius 0.5. From (12, 7.3) pointing right the edge is 2.5 away.
+    assert math.isclose(ray_distance(12, 7.3, 0), 2.5)
+
+
+def test_car_far_from_everything_has_not_crashed():
+    assert not has_crashed(Car(8, 8, 0))
+
+
+def test_car_overlapping_a_cone_has_crashed():
+    cone_x, cone_y = CONES[0]
+    assert has_crashed(Car(cone_x, cone_y, 0))
+
+
+def test_car_in_a_wall_has_crashed():
+    assert has_crashed(Car(8, LOT_HEIGHT, 0))
+
+
+def test_inside_lines_is_1_for_a_straight_centred_car():
+    assert inside_lines(Car(SPOT_X, SPOT_Y, 0)) == 1
+
+
+def test_inside_lines_is_low_for_a_sideways_centred_car():
+    assert inside_lines(Car(SPOT_X, SPOT_Y, math.pi / 2)) < 0.5
+
+
+def test_senses_returns_12_numbers():
+    assert len(senses(Car(8, 8, 0))) == 12
+
+
+def test_stopped_straight_centred_car_is_parked():
+    assert is_parked(Car(SPOT_X, SPOT_Y, 0))
+
+
+def test_moving_car_is_not_parked():
+    assert not is_parked(Car(SPOT_X, SPOT_Y, 0, speed=2))
+
+
+def test_step_with_gas_moves_the_car_forward():
+    car = Car(8, 8, 0)
+    events = step(car, 0, 1)
+    assert car.x > 8
+    assert events["moving"] > 0
+    assert events["crashing"] == 0
+
+
+def test_same_seed_gives_same_start():
+    assert new_car(make_random(5)) == new_car(make_random(5))
