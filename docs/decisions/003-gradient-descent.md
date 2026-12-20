@@ -38,7 +38,7 @@ All numbers come from running `reference/sgd.py` on the toy problem in `referenc
 
 - The gradient matches a numerical gradient (each weight nudged by 1e-6 both ways). The largest difference was 7.7e-11 on [2, 3, 2] and 4.2e-10 on [1, 8, 8, 1].
 - Learning rate 0.1, 200 steps: the loss went from 0.609 to 0.092.
-- Learning rate 50, 50 steps: the loss went from 0.609 up to 1.291 and stayed there. The steps were so large that every neuron saturated and the gradient shrank to almost nothing, so it did not bounce, it got stuck.
+- Learning rate 50, 50 steps: the loss went from 0.609 up to 1.291 and stayed there. The loss stopped changing, which fits the neurons saturating so the gradient shrank to almost nothing (not checked directly). It did not bounce, it got stuck.
 - Learning rate 1, 200 steps: the loss ended at 0.023, but it went up on 105 of the 199 steps along the way, so it was bouncing while still improving.
 
 ## Limits of these numbers
