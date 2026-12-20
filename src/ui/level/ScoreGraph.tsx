@@ -2,9 +2,12 @@ import type { Progress } from '../../levels/types'
 import { chartPoints, HEIGHT, LEFT, MAX_ROUND, TOP, WIDTH } from './chartPoints'
 import styles from './ScoreGraph.module.css'
 
+const RIGHT = LEFT + WIDTH
+const BOTTOM = TOP + HEIGHT
+
 export default function ScoreGraph({ history }: { history: Progress[] }) {
-  const points = chartPoints(history)
-  const latest = history[history.length - 1]
+  const { score, parked, ticks, latest } = chartPoints(history)
+  const newest = history.at(-1)
 
   return (
     <div>
@@ -13,42 +16,80 @@ export default function ScoreGraph({ history }: { history: Progress[] }) {
         viewBox="0 0 300 130"
         aria-label="Score and percent parked by practice round"
       >
+        {ticks.map((tick) => (
+          <g key={tick.value}>
+            <line
+              className={styles.grid}
+              x1={LEFT}
+              y1={tick.y}
+              x2={RIGHT}
+              y2={tick.y}
+            />
+            <text
+              className={styles.scoreTick}
+              x={LEFT - 4}
+              y={tick.y + 3}
+              textAnchor="end"
+            >
+              {tick.value}
+            </text>
+          </g>
+        ))}
+        {[0, 50, 100].map((percent) => (
+          <text
+            key={percent}
+            className={styles.parkedTick}
+            x={RIGHT + 4}
+            y={BOTTOM - percent + 3}
+          >
+            {percent}%
+          </text>
+        ))}
         <line
           className={styles.axis}
           x1={LEFT}
-          y1={TOP}
-          x2={LEFT}
-          y2={TOP + HEIGHT}
+          y1={BOTTOM}
+          x2={RIGHT}
+          y2={BOTTOM}
         />
-        <line
-          className={styles.axis}
-          x1={LEFT}
-          y1={TOP + HEIGHT}
-          x2={LEFT + WIDTH}
-          y2={TOP + HEIGHT}
-        />
-        <text className={styles.tick} x={LEFT} y={TOP + HEIGHT + 12}>
+        <text className={styles.tick} x={LEFT} y={BOTTOM + 12}>
           0
         </text>
         <text
           className={styles.tick}
-          x={LEFT + WIDTH}
-          y={TOP + HEIGHT + 12}
+          x={RIGHT}
+          y={BOTTOM + 12}
           textAnchor="end"
         >
           {MAX_ROUND} rounds
         </text>
-        <polyline className={styles.scoreLine} points={points.score} />
-        <polyline className={styles.parkedLine} points={points.parked} />
+        <polyline className={styles.scoreLine} points={score} />
+        <polyline className={styles.parkedLine} points={parked} />
+        {latest && (
+          <>
+            <circle
+              className={styles.scoreDot}
+              cx={latest.x}
+              cy={latest.scoreY}
+              r={3}
+            />
+            <circle
+              className={styles.parkedDot}
+              cx={latest.x}
+              cy={latest.parkedY}
+              r={3}
+            />
+          </>
+        )}
       </svg>
       <p className={styles.legend}>
-        <span className={styles.scoreKey}>— Score</span>
-        <span className={styles.parkedKey}>— Parked (0 to 100%)</span>
+        <span className={styles.scoreKey}>● Score (left)</span>
+        <span className={styles.parkedKey}>● Parked (right)</span>
       </p>
-      {latest && (
+      {newest && (
         <p className={styles.latest}>
-          Round {latest.round}, score {latest.score.toFixed(1)}, parked{' '}
-          {Math.round(latest.parked * 100)}%
+          Round {newest.round}, score {newest.score.toFixed(1)}, parked{' '}
+          {Math.round(newest.parked * 100)}%
         </p>
       )}
     </div>

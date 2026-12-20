@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { WIN_PARKED } from '../levels/trainer'
 import type { FromWorker, Progress, ToWorker } from '../levels/types'
-import { addReport } from './history'
+import { addReport, bestPerRound } from './history'
 
 const WORKERS = 6
 
 export function useTraining() {
-  const [history, setHistory] = useState<Progress[]>([])
+  const [rounds, setRounds] = useState<Progress[][]>([])
+  const [won, setWon] = useState(false)
   const [running, setRunning] = useState(false)
   const workersRef = useRef<Worker[]>([])
 
@@ -20,7 +21,8 @@ export function useTraining() {
   const start = useCallback(
     (rewards: Record<string, number>) => {
       stopAll()
-      setHistory([])
+      setRounds([])
+      setWon(false)
       setRunning(true)
       const workers: Worker[] = []
       let finished = 0
@@ -36,12 +38,13 @@ export function useTraining() {
           const message = event.data
           if (message.type === 'progress') {
             last = message.progress
-            setHistory((h) => addReport(h, message.progress))
+            setRounds((r) => addReport(r, message.progress))
             return
           }
           // One brain parked well enough: the others are not needed.
           if (last && last.parked >= WIN_PARKED) {
             stopAll()
+            setWon(true)
             setRunning(false)
             return
           }
@@ -61,5 +64,18 @@ export function useTraining() {
 
   useEffect(() => () => stopAll(), [stopAll])
 
-  return { history, running, start }
+  /** Ends training early. The history stays as it is. */
+  const stop = useCallback(() => {
+    stopAll()
+    setRunning(false)
+  }, [stopAll])
+
+  // Only rounds every worker has reported, so a drawn point never changes.
+  // After a win the others were stopped, so show every round, winner included.
+  const history = useMemo(
+    () => bestPerRound(rounds, WORKERS, won),
+    [rounds, won],
+  )
+
+  return { history, running, start, stop }
 }

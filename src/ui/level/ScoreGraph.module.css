@@ -1,4 +1,5 @@
 .graph {
+  --second: #7ec8e3;
   width: 100%;
   height: auto;
   background: var(--panel);
@@ -10,15 +11,32 @@
   stroke: var(--border);
 }
 
-.tick {
+.grid {
+  stroke: var(--border);
+  stroke-width: 0.5;
+  stroke-dasharray: 2 2;
+}
+
+.tick,
+.scoreTick,
+.parkedTick {
   fill: var(--text-dim);
   font-size: 8px;
+}
+
+.scoreTick {
+  fill: var(--accent);
+}
+
+.parkedTick {
+  fill: var(--second);
 }
 
 .scoreLine,
 .parkedLine {
   fill: none;
   stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 .scoreLine {
@@ -26,10 +44,19 @@
 }
 
 .parkedLine {
-  stroke: var(--text);
+  stroke: var(--second);
+}
+
+.scoreDot {
+  fill: var(--accent);
+}
+
+.parkedDot {
+  fill: var(--second);
 }
 
 .legend {
+  --second: #7ec8e3;
   display: flex;
   gap: 16px;
   margin: 4px 0 0;
@@ -42,7 +69,7 @@
 }
 
 .parkedKey {
-  color: var(--text);
+  color: var(--second);
 }
 
 .latest {

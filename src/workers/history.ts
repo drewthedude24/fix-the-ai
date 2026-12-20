@@ -12,17 +12,30 @@ export function better(a: Progress, b: Progress): Progress {
 }
 
 /**
- * Keeps the best brain seen for each report round, index = round / 5.
- * Every worker reports every round in order, so the first worker to reach a
- * round has already reported all earlier rounds. An index never leaves a gap.
+ * Collects every worker's report, grouped by round, index = round / 5.
+ * Every worker reports every round in order, so a group never leaves a gap.
  */
-export function addReport(history: Progress[], progress: Progress): Progress[] {
+export function addReport(
+  rounds: Progress[][],
+  progress: Progress,
+): Progress[][] {
   const index = progress.round / REPORT_EVERY
-  const next = [...history]
-  if (index === history.length) {
-    next.push(progress)
-  } else {
-    next[index] = better(next[index], progress)
-  }
+  const next = [...rounds]
+  next[index] = [...(next[index] ?? []), progress]
   return next
+}
+
+/**
+ * The best brain of each round to show. A round counts once all workers have
+ * reported it, so a point on the graph never changes later. When one brain won
+ * and stopped the others (`all`), every round counts, so the winner shows.
+ */
+export function bestPerRound(
+  rounds: Progress[][],
+  workers: number,
+  all: boolean,
+): Progress[] {
+  return rounds
+    .filter((reports) => all || reports.length === workers)
+    .map((reports) => reports.reduce(better))
 }

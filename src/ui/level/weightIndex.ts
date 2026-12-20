@@ -11,3 +11,17 @@ export function weightIndex(
   }
   return start + neuron * layerSizes[layer] + input
 }
+
+/** How a weight's line looks: strong weights are thick and solid, weak ones almost vanish. */
+export function lineLook(weight: number): {
+  positive: boolean
+  opacity: number
+  width: number
+} {
+  const strength = Math.min(Math.abs(weight) / 2, 1)
+  return {
+    positive: weight >= 0,
+    opacity: strength ** 2,
+    width: 0.3 + strength,
+  }
+}

@@ -6,11 +6,14 @@ import {
   CIRCLE_GAP,
   CONE_RADIUS,
   CONES,
+  isParked,
   LAYER_SIZES,
   LOT_HEIGHT,
   LOT_WIDTH,
   newCar,
   PARKED_CAR,
+  RAY_ANGLES,
+  rayDistance,
   senses,
   SPOT_HALF_LENGTH,
   SPOT_HALF_WIDTH,
@@ -22,50 +25,223 @@ import {
 } from '../../sim/parkingLot'
 import styles from './ParkingLot.module.css'
 
-const PIXELS_PER_UNIT = 20
-const PAUSE_MS = 500
+const PAUSE_MS = 700
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function draw(ctx: CanvasRenderingContext2D, car: Car) {
-  ctx.setTransform(PIXELS_PER_UNIT, 0, 0, PIXELS_PER_UNIT, 0, 0) // draw in world units
-  ctx.fillStyle = '#3a3a3a'
-  ctx.fillRect(0, 0, LOT_WIDTH, LOT_HEIGHT)
+// The painted bay is wide enough for the whole car body, not just its middle line.
+const BAY_HALF_WIDTH = SPOT_HALF_WIDTH + BODY_RADIUS
+const BAY_LEFT = SPOT_X - SPOT_HALF_LENGTH
+const BAY_RIGHT = SPOT_X + SPOT_HALF_LENGTH
 
-  ctx.strokeStyle = '#eee'
-  ctx.lineWidth = 0.15
+/** A car seen from above, pointing right (+x), centred on 0, 0. */
+function drawCar(
+  ctx: CanvasRenderingContext2D,
+  half: number,
+  halfWidth: number,
+  paint: string,
+  glass: string,
+) {
+  ctx.fillStyle = 'rgb(0 0 0 / 30%)' // shadow
   ctx.beginPath()
-  for (const y of [SPOT_Y - SPOT_HALF_WIDTH, SPOT_Y + SPOT_HALF_WIDTH]) {
-    ctx.moveTo(SPOT_X - SPOT_HALF_LENGTH, y)
-    ctx.lineTo(SPOT_X + SPOT_HALF_LENGTH, y)
+  ctx.roundRect(-half + 0.15, -halfWidth + 0.3, 2 * half, 2 * halfWidth, 0.8)
+  ctx.fill()
+  ctx.fillStyle = '#111827' // wheels
+  for (const x of [-0.55, 0.55]) {
+    for (const y of [-1, 1]) {
+      ctx.beginPath()
+      ctx.roundRect(x * half - 0.5, y * halfWidth - 0.22, 1, 0.44, 0.15)
+      ctx.fill()
+    }
+  }
+  ctx.fillStyle = paint
+  ctx.beginPath()
+  ctx.roundRect(-half, -halfWidth, 2 * half, 2 * halfWidth, 0.8)
+  ctx.fill()
+  ctx.fillStyle = glass // rear window
+  ctx.beginPath()
+  ctx.roundRect(
+    -half * 0.78,
+    -halfWidth * 0.7,
+    half * 0.55,
+    halfWidth * 1.4,
+    0.35,
+  )
+  ctx.fill()
+}
+
+/** Spinny's eyes and mouth on the front of his car. */
+function drawFace(ctx: CanvasRenderingContext2D, half: number, mood: string) {
+  const eyeX = half * 0.42
+  ctx.lineCap = 'round'
+  ctx.lineWidth = 0.14
+  ctx.strokeStyle = '#111827'
+  for (const side of [-1, 1]) {
+    const y = side * 0.5
+    ctx.beginPath()
+    if (mood === 'crashed') {
+      // X eyes
+      ctx.moveTo(eyeX - 0.22, y - 0.22)
+      ctx.lineTo(eyeX + 0.22, y + 0.22)
+      ctx.moveTo(eyeX - 0.22, y + 0.22)
+      ctx.lineTo(eyeX + 0.22, y - 0.22)
+      ctx.stroke()
+    } else if (mood === 'parked') {
+      // happy closed eyes, curved toward the front
+      ctx.arc(eyeX - 0.1, y, 0.28, -1.2, 1.2)
+      ctx.stroke()
+    } else {
+      ctx.fillStyle = '#fff'
+      ctx.arc(eyeX, y, 0.4, 0, 2 * Math.PI)
+      ctx.fill()
+      ctx.fillStyle = '#111827'
+      ctx.beginPath()
+      ctx.arc(eyeX + 0.16, y, 0.19, 0, 2 * Math.PI)
+      ctx.fill()
+    }
+  }
+  ctx.beginPath()
+  if (mood === 'crashed') {
+    ctx.arc(half * 0.8, 0, 0.18, 0, 2 * Math.PI) // "o" mouth
+  } else {
+    const big = mood === 'parked' ? 0.5 : 0.32
+    ctx.arc(half * 0.62, 0, big, -1, 1) // smile
   }
   ctx.stroke()
+}
 
-  const [left, top, right, bottom] = PARKED_CAR
-  ctx.fillStyle = '#4a7fd4'
+/** A short word over Spinny's head, in world units. */
+function drawShout(ctx: CanvasRenderingContext2D, car: Car, text: string) {
+  ctx.font = '700 0.9px system-ui, sans-serif'
+  const width = ctx.measureText(text).width + 1.2
+  const x = Math.min(LOT_WIDTH - width - 0.3, Math.max(0.3, car.x - width / 2))
+  const y = car.y > 4.5 ? car.y - 4 : car.y + 2.6
+  ctx.fillStyle = '#fff'
   ctx.beginPath()
-  ctx.roundRect(left, top, right - left, bottom - top, 0.6)
+  ctx.roundRect(x, y, width, 1.4, 0.5)
+  ctx.fill()
+  ctx.fillStyle = '#1f2937'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(text, x + width / 2, y + 0.75)
+}
+
+function draw(
+  ctx: CanvasRenderingContext2D,
+  scale: number,
+  car: Car,
+  trail: number[][],
+  hasBrain: boolean,
+  now: number,
+) {
+  ctx.setTransform(scale, 0, 0, scale, 0, 0) // draw in world units
+  ctx.fillStyle = '#6ba368' // grass verge
+  ctx.fillRect(0, 0, LOT_WIDTH, LOT_HEIGHT)
+  ctx.fillStyle = '#4b5563' // asphalt
+  ctx.beginPath()
+  ctx.roundRect(0.35, 0.35, LOT_WIDTH - 0.7, LOT_HEIGHT - 0.7, 0.6)
   ctx.fill()
 
-  ctx.fillStyle = '#f08a24'
+  // The bay: a soft glowing target, a painted outline open on the left, and a big P.
+  const glow = CALM ? 0.25 : 0.2 + 0.08 * Math.sin(now / 400)
+  ctx.fillStyle = `rgb(93 202 165 / ${glow})`
+  ctx.fillRect(
+    BAY_LEFT,
+    SPOT_Y - BAY_HALF_WIDTH,
+    2 * SPOT_HALF_LENGTH,
+    2 * BAY_HALF_WIDTH,
+  )
+  ctx.strokeStyle = '#f3f4f6'
+  ctx.lineWidth = 0.18
+  ctx.lineJoin = 'round'
+  ctx.beginPath()
+  ctx.moveTo(BAY_LEFT, SPOT_Y - BAY_HALF_WIDTH)
+  ctx.lineTo(BAY_RIGHT, SPOT_Y - BAY_HALF_WIDTH)
+  ctx.lineTo(BAY_RIGHT, SPOT_Y + BAY_HALF_WIDTH)
+  ctx.lineTo(BAY_LEFT, SPOT_Y + BAY_HALF_WIDTH)
+  ctx.stroke()
+  ctx.fillStyle = 'rgb(255 255 255 / 55%)'
+  ctx.font = '800 2.2px system-ui, sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('P', SPOT_X + 0.8, SPOT_Y + 0.1)
+
+  // The blue car's stall, painted fainter so the bay stands out.
+  const [left, top, right, bottom] = PARKED_CAR
+  ctx.strokeStyle = 'rgb(243 244 246 / 45%)'
+  ctx.beginPath()
+  ctx.moveTo(BAY_LEFT, top - 0.5)
+  ctx.lineTo(BAY_RIGHT, top - 0.5)
+  ctx.lineTo(BAY_RIGHT, SPOT_Y - BAY_HALF_WIDTH)
+  ctx.stroke()
+
+  ctx.save()
+  ctx.translate((left + right) / 2, (top + bottom) / 2)
+  drawCar(ctx, (right - left) / 2, (bottom - top) / 2, '#85b7eb', '#185fa5')
+  ctx.restore()
+
   for (const [x, y] of CONES) {
+    ctx.fillStyle = 'rgb(0 0 0 / 30%)'
     ctx.beginPath()
-    ctx.arc(x, y, CONE_RADIUS, 0, 2 * Math.PI)
+    ctx.arc(x + 0.12, y + 0.2, CONE_RADIUS, 0, 2 * Math.PI)
     ctx.fill()
+    for (const [r, colour] of [
+      [1, '#d85a30'],
+      [0.65, '#fff'],
+      [0.35, '#f07a45'],
+    ] as const) {
+      ctx.fillStyle = colour
+      ctx.beginPath()
+      ctx.arc(x, y, CONE_RADIUS * r, 0, 2 * Math.PI)
+      ctx.fill()
+    }
   }
 
-  // Spinny: one rounded shape around the 3 circles, drawn pointing right, then turned.
+  // Tyre marks from this drive.
+  ctx.strokeStyle = 'rgb(17 24 39 / 45%)'
+  ctx.lineWidth = 0.3
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  trail.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)))
+  ctx.stroke()
+
+  // What Spinny's brain sees: 7 distance rays.
+  if (hasBrain && !car.crashed) {
+    ctx.strokeStyle = 'rgb(255 255 255 / 22%)'
+    ctx.fillStyle = 'rgb(255 255 255 / 50%)'
+    ctx.lineWidth = 0.06
+    for (const a of RAY_ANGLES) {
+      const d = rayDistance(car.x, car.y, car.angle + a)
+      const x = car.x + d * Math.cos(car.angle + a)
+      const y = car.y + d * Math.sin(car.angle + a)
+      ctx.beginPath()
+      ctx.moveTo(car.x, car.y)
+      ctx.lineTo(x, y)
+      ctx.stroke()
+      ctx.beginPath()
+      ctx.arc(x, y, 0.12, 0, 2 * Math.PI)
+      ctx.fill()
+    }
+  }
+
+  // Spinny, drawn pointing right, then turned.
+  const parked = isParked(car)
+  const mood = car.crashed ? 'crashed' : parked ? 'parked' : 'driving'
   const half = CIRCLE_GAP + BODY_RADIUS
+  ctx.save()
   ctx.translate(car.x, car.y)
   ctx.rotate(car.angle)
-  ctx.fillStyle = car.crashed ? '#e05555' : '#fac775'
-  ctx.beginPath()
-  ctx.roundRect(-half, -BODY_RADIUS, 2 * half, 2 * BODY_RADIUS, BODY_RADIUS)
-  ctx.fill()
-  ctx.fillStyle = '#191919'
-  for (const side of [-1, 1]) {
-    ctx.beginPath()
-    ctx.arc(half - 0.7, side * 0.55, 0.22, 0, 2 * Math.PI)
-    ctx.fill()
-  }
+  drawCar(
+    ctx,
+    half,
+    BODY_RADIUS,
+    car.crashed ? '#f08a7a' : '#fac775',
+    '#854f0b',
+  )
+  drawFace(ctx, half, mood)
+  ctx.restore()
+
+  if (car.crashed) drawShout(ctx, car, 'Ow!')
+  else if (parked) drawShout(ctx, car, 'Parked!')
 }
 
 /**
@@ -84,9 +260,11 @@ export default function ParkingLot({
   }, [weights])
 
   useEffect(() => {
-    const ctx = canvas.current!.getContext('2d')!
+    const element = canvas.current!
+    const ctx = element.getContext('2d')!
     let seed = 1
     let car = newCar(makeRandom(seed))
+    let trail: number[][] = []
     let brain = latest.current
     let ticks = 0
     let pauseUntil = 0
@@ -100,17 +278,25 @@ export default function ParkingLot({
       if (brain && now >= pauseUntil) {
         if (over) {
           car = newCar(makeRandom(++seed))
+          trail = []
           ticks = 0
         } else {
           const [steering, gas] = forward(brain, LAYER_SIZES, senses(car))
           step(car, steering, gas)
+          trail.push([car.x, car.y])
           ticks++
           if (car.crashed || ticks >= STEPS_PER_ATTEMPT) {
             pauseUntil = now + PAUSE_MS
           }
         }
       }
-      draw(ctx, car)
+      // Match the canvas to its size on screen, so it stays crisp on high-DPI screens.
+      const width = Math.round(element.clientWidth * devicePixelRatio)
+      if (element.width !== width) {
+        element.width = width
+        element.height = Math.round((width * LOT_HEIGHT) / LOT_WIDTH)
+      }
+      draw(ctx, width / LOT_WIDTH, car, trail, brain !== null, now)
       frame = requestAnimationFrame(animate)
     }
     frame = requestAnimationFrame(animate)
@@ -121,9 +307,8 @@ export default function ParkingLot({
     <canvas
       ref={canvas}
       className={styles.canvas}
-      width={LOT_WIDTH * PIXELS_PER_UNIT}
-      height={LOT_HEIGHT * PIXELS_PER_UNIT}
-      aria-label="Spinny driving in the parking lot"
+      role="img"
+      aria-label="Spinny the car driving in a parking lot with cones, a parked blue car and a painted parking bay"
     />
   )
 }

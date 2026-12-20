@@ -1,6 +1,7 @@
 .canvas {
   display: block;
   width: 100%;
-  height: auto;
-  border-radius: 8px;
+  aspect-ratio: 30 / 16; /* LOT_WIDTH / LOT_HEIGHT */
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
