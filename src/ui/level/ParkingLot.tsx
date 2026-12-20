@@ -68,30 +68,41 @@ function draw(ctx: CanvasRenderingContext2D, car: Car) {
   }
 }
 
-/** The lot, with Spinny driving the given brain over and over. With no brain, Spinny just sits at a start. */
+/**
+ * The lot, with Spinny driving the given brain over and over. With no brain, Spinny just sits at a start.
+ * A new brain takes over at the start of the next attempt, so training never cuts a drive short.
+ */
 export default function ParkingLot({
   weights,
 }: {
   weights: Float64Array | null
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const latest = useRef(weights)
+  useEffect(() => {
+    latest.current = weights
+  }, [weights])
 
   useEffect(() => {
     const ctx = canvas.current!.getContext('2d')!
     let seed = 1
     let car = newCar(makeRandom(seed))
+    let brain = latest.current
     let ticks = 0
     let pauseUntil = 0
     let frame = 0
 
     function animate(now: number) {
       const over = car.crashed || ticks >= STEPS_PER_ATTEMPT
-      if (weights && now >= pauseUntil) {
+      if (!brain || (over && now >= pauseUntil)) {
+        brain = latest.current
+      }
+      if (brain && now >= pauseUntil) {
         if (over) {
           car = newCar(makeRandom(++seed))
           ticks = 0
         } else {
-          const [steering, gas] = forward(weights, LAYER_SIZES, senses(car))
+          const [steering, gas] = forward(brain, LAYER_SIZES, senses(car))
           step(car, steering, gas)
           ticks++
           if (car.crashed || ticks >= STEPS_PER_ATTEMPT) {
@@ -104,7 +115,7 @@ export default function ParkingLot({
     }
     frame = requestAnimationFrame(animate)
     return () => cancelAnimationFrame(frame)
-  }, [weights])
+  }, [])
 
   return (
     <canvas
