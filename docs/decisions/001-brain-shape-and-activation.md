@@ -1,6 +1,6 @@
 # Decision 001: Spinny's brain shape and squashing function
 
-Status: chosen by the maintainer on 2026-12-20. Applies to `reference/network.py`.
+Status: decided on 2026-12-20. Applies to `reference/network.py`.
 
 ## What had to be decided
 

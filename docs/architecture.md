@@ -8,7 +8,7 @@ Each layer may only use the layers above it in this table. The ML, Worlds and Le
 
 | Layer   | Folder                   | Job                                                                                    | May use         |
 | ------- | ------------------------ | -------------------------------------------------------------------------------------- | --------------- |
-| ML      | `src/ml/` (planned)      | Networks, evolution strategy, gradient descent, seeded random. A port of `reference/`. | nothing         |
+| ML      | `src/ml/`                | Networks, evolution strategy, gradient descent, seeded random. A port of `reference/`. | nothing         |
 | Worlds  | `src/sim/` (planned)     | Rules of each world: parking lot, curve learner, picture sorter                        | nothing         |
 | Levels  | `src/levels/`            | Level format, loading, win rules, the trainer that joins a level, a world and the ML   | ML, Worlds      |
 | Workers | `src/workers/` (planned) | Run the trainer off the main thread                                                    | Levels          |
@@ -16,7 +16,7 @@ Each layer may only use the layers above it in this table. The ML, Worlds and Le
 
 Other folders in the plan:
 
-- `reference/`: the Python ML reference and its pytest tests. The golden JSON files it produces are planned.
+- `reference/`: the Python ML reference, its pytest tests and the golden JSON files it produces.
 - `levels/` (planned): one JSON file per level.
 - `learn/` (planned): one Markdown file per concept.
 - `scripts/` (planned): headless level checker.
@@ -27,7 +27,7 @@ Other folders in the plan:
 The contracts are the shared shapes that layers use to talk to each other. Their exact shapes live in `src/levels/types.ts`.
 
 - **World:** can start from a random seed, report the numbers the AI senses, advance one step and report what happened (moved, got closer, parked, crashed), and draw itself on a canvas.
-- **Brain:** turns inputs into outputs using one flat list of weights. Any trainer can change the weights.
+- **Brain:** `src/ml/network.ts` turns inputs into outputs using one flat list of weights and a list of layer sizes. Any trainer can change the weights. It is a pair of functions, so it has no entry in the contracts file.
 - **Trainer progress:** after each practice round, reports the round number, score, success rate and best weights so far.
 - **Level:** data only, never code. Holds the character, the world, the goal, the starting (broken) settings, the controls the player may change, the win rule, speech lines and the Learn page.
 - **Worker messages:** the screen sends `start` and `stop`. The worker sends back `progress`, `done` and `error`.
@@ -50,7 +50,7 @@ Contracts for the non-car worlds will be added when those worlds are built.
 
 ## Python reference and TypeScript port
 
-Every ML piece is written in plain Python with NumPy, in `reference/`. It is then ported to TypeScript in `src/ml/` (planned). Golden tests prove that both give the same numbers. Any ML change starts in Python, and the TypeScript port follows.
+Every ML piece is written in plain Python with NumPy, in `reference/`. It is then ported to TypeScript in `src/ml/`. Golden tests prove that both give the same numbers: Python writes inputs and outputs to `reference/golden/`, and the TypeScript tests must reproduce them. Run `python3 reference/make_golden.py` after changing the Python. Any ML change starts in Python, and the TypeScript port follows.
 
 ## Code rules
 
