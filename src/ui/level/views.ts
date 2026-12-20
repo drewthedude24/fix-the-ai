@@ -1,5 +1,7 @@
 import type { ComponentType } from 'react'
+import { layerSizes } from '../../sim/curve'
 import { LAYER_SIZES } from '../../sim/parkingLot'
+import CurveView from './CurveView'
 import ParkingLot from './ParkingLot'
 
 interface WorldView {
@@ -38,6 +40,14 @@ export const VIEWS: Record<string, WorldView> = {
         'speed',
       ],
       outputNames: ['steering', 'gas'],
+    }),
+  },
+  curve: {
+    View: CurveView,
+    brain: (settings) => ({
+      layerSizes: layerSizes(settings.neurons),
+      inputNames: ['x'],
+      outputNames: ['y'],
     }),
   },
 }
