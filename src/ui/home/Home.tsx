@@ -3,9 +3,7 @@ import { getStars } from '../stars'
 import styles from './Home.module.css'
 
 /** Levels being made. Delete an entry here when its real level is added to LEVELS. */
-const COMING_SOON = [
-  { name: 'Professor Woof', concept: 'Class imbalance' },
-]
+const COMING_SOON = [{ name: 'Professor Woof', concept: 'Class imbalance' }]
 
 function Stars({ count }: { count: number }) {
   return (
