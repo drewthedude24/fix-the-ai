@@ -10,7 +10,7 @@ import type { Progress } from './types'
 const STARTS_PER_TRY = 6
 const TEST_STARTS = 60
 const TEST_EVERY = 5
-const WIN_PARKED = 0.95
+export const WIN_PARKED = 0.95
 const MIN_ROUNDS = 20
 const START_WEIGHT_SPREAD = 0.3
 
