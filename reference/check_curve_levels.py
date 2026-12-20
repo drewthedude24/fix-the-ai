@@ -18,7 +18,8 @@ CASES = [
     ("Espresso fixed, 4 cups", {**ESPRESSO, "coffee": 4}),
     ("Espresso fixed, 5 cups", {**ESPRESSO, "coffee": 5}),
     ("Espresso too low, 0 cups", {**ESPRESSO, "coffee": 0}),
-    ("Crammer broken, 6 points", {**CRAMMER, "points": 6}),
+    ("Crammer broken, 5 points", {**CRAMMER, "points": 5}),
+    ("Crammer wrong fix, 10 points", {**CRAMMER, "points": 10}),
     ("Crammer fixed, 20 points", {**CRAMMER, "points": 20}),
     ("Crammer fixed, 40 points", {**CRAMMER, "points": 40}),
 ]
@@ -65,7 +66,7 @@ def main():
             result = f"won at {last_round}" if won else "no win in 200"
             print(
                 f"{seed:4d}  {result:13s}  {practice:8.0%}  {exam:4.0%}  {best_exam:9.0%}"
-                f"  {practice_loss:13.4f}  {jump:.3f}"
+                f"  {practice_loss:13.1e}  {jump:.3f}"
             )
         print(f"wins: {sum(row[0] for row in case_rows)} of {len(SEEDS)}")
 

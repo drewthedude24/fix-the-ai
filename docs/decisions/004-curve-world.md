@@ -33,7 +33,7 @@ Status: decided on 2026-12-20. Applies to `reference/curve.py`, `src/sim/curve.t
 | Level    | Broken               | Fixed                                   |
 | -------- | -------------------- | --------------------------------------- |
 | Espresso | coffee 8 (rate 2)    | coffee 3 to 6, for example 4 (rate 1/8) |
-| Crammer  | 6 points, noise 0.12 | 20 points or more, noise 0.12           |
+| Crammer  | 5 points, noise 0.12 | 15 points or more, noise 0.12           |
 
 Espresso: 20 points, no noise, 8 neurons. Crammer: coffee 5 (rate 1/4), 16 neurons.
 
@@ -90,18 +90,33 @@ A throwaway sweep with the same `train`, seeds 1 to 6, counted wins for each cup
 
 There is a sweet spot from 3 to 6 cups. At 7 the curve settles in the wrong place, about 63% of the exam right. At 9 and 10 most seeds jump once and get stuck: the loss goes to 1.285, which is the output pinned at -1 or 1 everywhere. That matches the "stuck" result in decision 003.
 
-### Crammer broken: 6 points
+### Crammer broken: 5 points
 
 | Seed | Result        | Practice | Exam | Best exam | Practice loss |
 | ---- | ------------- | -------- | ---- | --------- | ------------- |
-| 1    | no win in 200 | 100%     | 73%  | 80%       | 0.0008        |
-| 2    | no win in 200 | 100%     | 71%  | 78%       | 0.0002        |
-| 3    | no win in 200 | 100%     | 71%  | 83%       | 0.0009        |
-| 4    | no win in 200 | 100%     | 71%  | 83%       | 0.0003        |
-| 5    | no win in 200 | 100%     | 71%  | 80%       | 0.0007        |
-| 6    | no win in 200 | 100%     | 76%  | 80%       | 0.0007        |
+| 1    | no win in 200 | 100%     | 76%  | 78%       | 5.3e-11       |
+| 2    | no win in 200 | 100%     | 78%  | 78%       | 1.2e-07       |
+| 3    | no win in 200 | 100%     | 78%  | 83%       | 2.2e-08       |
+| 4    | no win in 200 | 100%     | 78%  | 80%       | 2.9e-10       |
+| 5    | no win in 200 | 100%     | 78%  | 80%       | 7.5e-11       |
+| 6    | no win in 200 | 100%     | 76%  | 80%       | 3.4e-07       |
 
-Every seed gets all 6 practice points right with a practice loss under 0.001, and fails the exam. The exam peaks early and then drops as the network bends to fit the noise.
+Every seed gets all 5 practice points right with a practice loss under 0.000001, and fails the exam.
+
+Why 5 and not 6: the level screen shows the brain with the best exam once training ends. At 6 points that brain was an early one that had not finished memorising (on 5 of the 6 seeds it still missed 1 or 2 of the 6 practice points), so the picture did not show the cramming. A separate run of seeds 1 to 6 found that at 5 points the brain with the best exam already had every practice point right, on all 6 seeds.
+
+### Crammer wrong fix: 10 points
+
+| Seed | Result        | Practice | Exam | Best exam | Practice loss |
+| ---- | ------------- | -------- | ---- | --------- | ------------- |
+| 1    | no win in 200 | 80%      | 71%  | 76%       | 3.2e-03       |
+| 2    | no win in 200 | 100%     | 73%  | 78%       | 2.9e-03       |
+| 3    | no win in 200 | 90%      | 71%  | 88%       | 3.4e-03       |
+| 4    | no win in 200 | 80%      | 68%  | 85%       | 4.1e-03       |
+| 5    | no win in 200 | 80%      | 71%  | 80%       | 3.3e-03       |
+| 6    | no win in 200 | 100%     | 73%  | 80%       | 3.0e-03       |
+
+A little more practice is not enough.
 
 ### Crammer fixed: 20 and 40 points
 
@@ -120,9 +135,9 @@ Every seed gets all 6 practice points right with a practice loss under 0.001, an
 
 The same throwaway sweep, seeds 1 to 6:
 
-| Points | 4   | 5   | 6   | 7   | 8   | 10  | 20  | 30  | 40  | 50  | 60  |
-| ------ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Wins   | 0   | 0   | 0   | 0   | 0   | 0   | 6   | 5   | 6   | 6   | 6   |
+| Points | 4   | 5   | 6   | 7   | 8   | 10  | 15  | 20  | 25  | 30  | 35  | 40  | 45  | 50  | 55  | 60  |
+| ------ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wins   | 0   | 0   | 0   | 0   | 0   | 0   | 5   | 6   | 5   | 5   | 3   | 6   | 6   | 6   | 6   | 6   |
 
 At 6 points with 32 neurons instead of 16, still 0 of 6.
 
@@ -130,5 +145,5 @@ At 6 points with 32 neurons instead of 16, still 0 of 6.
 
 - Six seeds per setting, one curve, one set of practice points per count.
 - The win mark sits close to what noise 0.12 allows: the fixed Crammer runs win at exactly 90% on most seeds.
-- 30 points won 5 of 6, so the fix is not smooth in every count.
+- The fix is not smooth in every count: 35 points won only 3 of 6 seeds. In the game one of six is enough, and every count from 15 up won at least 3 of 6.
 - These are single brains. In the game six train at once and the game wins if one does.
