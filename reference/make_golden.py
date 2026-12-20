@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+import curve
 from es import new_adam, practice_round
 from network import forward, weight_count
 from parking_lot import (
@@ -268,6 +269,42 @@ def build_sgd():
     }
 
 
+CURVE_CASES = [
+    {"settings": {"coffee": 8, "points": 20, "noise": 0, "neurons": 8}, "seed": 1},
+    {"settings": {"coffee": 5, "points": 6, "noise": 0.12, "neurons": 16}, "seed": 2},
+]
+CURVE_ROUNDS = 5
+
+
+def curve_case(case):
+    settings = case["settings"]
+    xs, ys = curve.practice_points(settings["points"], settings["noise"])
+    reports = []
+
+    def save_report(round_number, weights, practice, exam):
+        reports.append({"round": round_number, "practice": float(practice), "exam": float(exam)})
+
+    weights = curve.train(settings, case["seed"], CURVE_ROUNDS, save_report)
+    return {
+        "settings": settings,
+        "seed": case["seed"],
+        "rounds": CURVE_ROUNDS,
+        "practiceXs": xs,
+        "practiceYs": ys,
+        "reports": reports,
+        "weights": weights.tolist(),
+    }
+
+
+def build_curve():
+    exam_xs, exam_ys = curve.exam_points()
+    return {
+        "examXs": exam_xs,
+        "examYs": exam_ys,
+        "cases": [curve_case(case) for case in CURVE_CASES],
+    }
+
+
 def write_json(path, data):
     with open(path, "w") as file:
         json.dump(data, file)
@@ -282,6 +319,7 @@ def main():
     write_json(GOLDEN_DIR / "es.json", build_es())
     write_json(GOLDEN_DIR / "trainer.json", build_trainer())
     write_json(GOLDEN_DIR / "sgd.json", build_sgd())
+    write_json(GOLDEN_DIR / "curve.json", build_curve())
 
 
 if __name__ == "__main__":
