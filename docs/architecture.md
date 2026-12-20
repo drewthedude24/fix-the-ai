@@ -16,7 +16,7 @@ Each layer may only use the layers above it in this table. The ML, Worlds and Le
 
 Other folders in the plan:
 
-- `reference/` (planned): the Python ML reference, its pytest tests and the golden JSON files it produces.
+- `reference/`: the Python ML reference and its pytest tests. The golden JSON files it produces are planned.
 - `levels/` (planned): one JSON file per level.
 - `learn/` (planned): one Markdown file per concept.
 - `scripts/` (planned): headless level checker.
@@ -50,7 +50,7 @@ Contracts for the non-car worlds will be added when those worlds are built.
 
 ## Python reference and TypeScript port
 
-Every ML piece is written in plain Python with NumPy, in `reference/` (planned). It is then ported to TypeScript in `src/ml/` (planned). Golden tests prove that both give the same numbers. Any ML change starts in Python, and the TypeScript port follows.
+Every ML piece is written in plain Python with NumPy, in `reference/`. It is then ported to TypeScript in `src/ml/` (planned). Golden tests prove that both give the same numbers. Any ML change starts in Python, and the TypeScript port follows.
 
 ## Code rules
 

@@ -22,6 +22,13 @@ npm run format
 npm run build
 ```
 
+The ML is written first in Python, in `reference/`. To run its tests:
+
+```bash
+pip install -r reference/requirements.txt
+pytest reference
+```
+
 ## How it's organized
 
 The game is split into layers. The neural network and training code will be plain TypeScript with no browser code, so it runs the same way in the game, in tests and in CI. See [docs/architecture.md](docs/architecture.md) for the layers and the contracts.
