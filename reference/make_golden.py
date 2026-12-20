@@ -24,6 +24,7 @@ from parking_lot import (
     senses,
 )
 from rng import make_random, normal
+from sgd import loss_and_gradient, training_step
 from trainer import train
 
 GOLDEN_DIR = Path(__file__).parent / "golden"
@@ -210,6 +211,63 @@ def build_trainer():
     return {"cases": [trainer_case(case) for case in TRAINER_CASES]}
 
 
+SGD_LAYERS = [[2, 3, 2], [1, 8, 8, 1]]
+SGD_RUNS = [
+    {"layerSizes": [1, 8, 1], "learningRate": 0.1, "steps": 5},
+    {"layerSizes": [2, 3, 1], "learningRate": 50.0, "steps": 5},
+]
+
+
+def sgd_weights(layer_sizes, seed):
+    r = make_random(seed)
+    return [r() * 2 - 1 for _ in range(weight_count(layer_sizes))]
+
+
+def sgd_example_case(layer_sizes):
+    r = make_random(9)
+    weights = sgd_weights(layer_sizes, 6)
+    inputs = [r() * 2 - 1 for _ in range(layer_sizes[0])]
+    target = [r() * 1.6 - 0.8 for _ in range(layer_sizes[-1])]
+    loss, gradient = loss_and_gradient(np.array(weights), layer_sizes, inputs, target)
+    return {
+        "layerSizes": layer_sizes,
+        "weights": weights,
+        "inputs": inputs,
+        "target": target,
+        "loss": float(loss),
+        "gradient": gradient.tolist(),
+    }
+
+
+def sgd_run_case(run):
+    layer_sizes = run["layerSizes"]
+    r = make_random(10)
+    examples = [[r() * 2 - 1 for _ in range(layer_sizes[0])] for _ in range(4)]
+    targets = [[r() * 1.6 - 0.8 for _ in range(layer_sizes[-1])] for _ in range(4)]
+    weights = np.array(sgd_weights(layer_sizes, 8))
+    start = weights.tolist()
+    losses = []
+    for _ in range(run["steps"]):
+        weights, loss = training_step(weights, layer_sizes, examples, targets, run["learningRate"])
+        losses.append(float(loss))
+    return {
+        "layerSizes": layer_sizes,
+        "learningRate": run["learningRate"],
+        "examples": examples,
+        "targets": targets,
+        "start": start,
+        "losses": losses,
+        "weights": weights.tolist(),
+    }
+
+
+def build_sgd():
+    return {
+        "examples": [sgd_example_case(layer_sizes) for layer_sizes in SGD_LAYERS],
+        "runs": [sgd_run_case(run) for run in SGD_RUNS],
+    }
+
+
 def write_json(path, data):
     with open(path, "w") as file:
         json.dump(data, file)
@@ -223,6 +281,7 @@ def main():
     write_json(GOLDEN_DIR / "parking_lot.json", build_parking_lot())
     write_json(GOLDEN_DIR / "es.json", build_es())
     write_json(GOLDEN_DIR / "trainer.json", build_trainer())
+    write_json(GOLDEN_DIR / "sgd.json", build_sgd())
 
 
 if __name__ == "__main__":
