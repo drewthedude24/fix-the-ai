@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Progress } from '../levels/types'
-import { addReport, better } from './history'
+import { addReport, better, bestPerRound } from './history'
 
 function report(round: number, parked: number, score: number): Progress {
   return { round, parked, score, weights: new Float64Array(0) }
@@ -19,23 +19,31 @@ test('better breaks a parked tie with the higher score', () => {
   expect(better(a, b)).toBe(b)
 })
 
-test('addReport appends the next round', () => {
-  const history = addReport([], report(0, 0, 0))
-  const next = addReport(history, report(5, 0.2, 1))
-  expect(next.map((p) => p.round)).toEqual([0, 5])
+test('addReport groups reports by round', () => {
+  let rounds = addReport([], report(0, 0, 0))
+  rounds = addReport(rounds, report(0, 0, 1))
+  rounds = addReport(rounds, report(5, 0.2, 1))
+  expect(rounds.map((reports) => reports.length)).toEqual([2, 1])
 })
 
-test('addReport keeps the better brain for a round another worker already sent', () => {
-  let history = addReport([], report(0, 0, 0))
-  history = addReport(history, report(5, 0.2, 1))
-  history = addReport(history, report(5, 0.6, 0))
-  history = addReport(history, report(5, 0.1, 9))
-  expect(history).toHaveLength(2)
-  expect(history[1].parked).toBe(0.6)
+test('addReport does not change the rounds it was given', () => {
+  const rounds = addReport([], report(0, 0, 0))
+  addReport(rounds, report(0, 0, 1))
+  expect(rounds[0]).toHaveLength(1)
 })
 
-test('addReport does not change the history it was given', () => {
-  const history = addReport([], report(0, 0, 0))
-  addReport(history, report(5, 0.2, 1))
-  expect(history).toHaveLength(1)
+test('bestPerRound shows a round only once every worker reported it', () => {
+  let rounds = addReport([], report(0, 0, 0))
+  rounds = addReport(rounds, report(0, 0.1, 0))
+  rounds = addReport(rounds, report(5, 0.2, 1))
+  const shown = bestPerRound(rounds, 2, false)
+  expect(shown.map((p) => p.round)).toEqual([0])
+  expect(shown[0].parked).toBe(0.1)
+})
+
+test('bestPerRound shows unfinished rounds when asked for all', () => {
+  let rounds = addReport([], report(0, 0, 0))
+  rounds = addReport(rounds, report(0, 0.1, 0))
+  rounds = addReport(rounds, report(5, 0.9, 1))
+  expect(bestPerRound(rounds, 2, true).map((p) => p.round)).toEqual([0, 5])
 })
