@@ -1,0 +1,40 @@
+{
+  "id": "overfitting",
+  "title": "Overfitting",
+  "summary": "An AI that memorises its practice examples, mistakes and all, can ace practice and still fail on anything new. That is overfitting.",
+  "sections": [
+    {
+      "heading": "Practice is not the test",
+      "paragraphs": [
+        "We train an AI on examples, then check it on examples it has never seen. The new ones are the real test. Doing well on practice only matters if it carries over.",
+        "An AI with a big brain can bend itself to hit every practice example exactly. If those examples are few, or a bit wrong, hitting them exactly means learning the wrong thing."
+      ]
+    },
+    {
+      "heading": "What happened to Crammer",
+      "paragraphs": [
+        "Crammer had only 5 practice dots, and every dot was a little smudged, a bit above or below the true curve. Crammer has 16 hidden neurons, which is plenty to bend its curve through all 5 dots perfectly. So it did. Practice: 100 percent.",
+        "But the exam dots sit on the true curve. Crammer had copied the smudges, and between the dots it had nothing to go on. It got about three quarters of the exam right and failed.",
+        "When you gave it 15 or more dots, it could no longer pass through all of them. The smudges went up and down at random, so they cancelled out, and the curve that fit best was close to the true one. Its practice score went down and its exam score went up. That looks odd, but it is exactly what learning instead of memorising looks like."
+      ]
+    },
+    {
+      "heading": "The same thing in real AI",
+      "paragraphs": [
+        "Google's machine learning course describes overfitting as a model that memorises its training data so closely that it fails on new data. It gives two causes: training data that does not represent the real world, and a model that is too complex. Statisticians put it another way: the model mistakes random noise for the real pattern.",
+        "That is why people always keep some examples aside as a test the AI never trains on. If the practice score keeps rising while the test score falls, the AI has started to cram."
+      ]
+    }
+  ],
+  "simplified": "Crammer is a tiny network with one input, 16 hidden neurons and one output. It learns a made up curve with plain gradient descent. The smudges are random noise we added on purpose. Real data is messier, and real fixes also include smaller brains, stopping training early and other tricks. Here you only had one slider, more practice dots.",
+  "sources": [
+    {
+      "label": "Google Machine Learning Crash Course, Overfitting",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting"
+    },
+    {
+      "label": "Wikipedia, Overfitting",
+      "url": "https://en.wikipedia.org/wiki/Overfitting"
+    }
+  ]
+}

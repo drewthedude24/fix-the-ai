@@ -5,17 +5,6 @@ import LevelArt from './LevelArt'
 
 /** Not playable yet. Delete an entry here when its real level is added to LEVELS. */
 const COMING_SOON = [
-  { id: 'woof', name: 'Professor Woof', tagline: 'Calls every animal a dog.' },
-  {
-    id: 'espresso',
-    name: 'Espresso',
-    tagline: 'Learns too fast. Forgets everything.',
-  },
-  {
-    id: 'crammer',
-    name: 'Crammer',
-    tagline: 'Aces practice. Fails every real test.',
-  },
   {
     id: 'maker',
     name: 'Your broken AI',

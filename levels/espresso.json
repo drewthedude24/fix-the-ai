@@ -1,0 +1,32 @@
+{
+  "id": "espresso",
+  "name": "Espresso",
+  "world": "curve",
+  "tagline": "Learns too fast. Never settles.",
+  "clue": "smaller steps",
+  "goal": "Help Espresso draw a curve that settles on the dots and passes the exam.",
+  "settings": {
+    "coffee": 8,
+    "points": 20,
+    "noise": 0,
+    "neurons": 8
+  },
+  "controls": [
+    {
+      "name": "coffee",
+      "label": "Cups of coffee",
+      "hint": "how big a step Espresso takes each time it fixes a mistake. Every cup doubles the step.",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    }
+  ],
+  "controlsTitle": "How much coffee Espresso drank",
+  "successWord": "Exam",
+  "concept": "Learning rate",
+  "learn": "learning-rate",
+  "lines": {
+    "broken": "So. Much. Coffee! I fix every mistake SO hard that I zoom right past the answer. Back! Forth! Back!",
+    "fixed": "Ahh, just right. Little steps, and I landed right on the curve."
+  }
+}

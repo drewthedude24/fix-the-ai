@@ -1,0 +1,32 @@
+{
+  "id": "crammer",
+  "name": "Crammer",
+  "world": "curve",
+  "tagline": "Aces practice. Fails the real test.",
+  "clue": "memorizing is not learning",
+  "goal": "Help Crammer pass the real exam, not just the practice sheet.",
+  "settings": {
+    "coffee": 5,
+    "points": 5,
+    "noise": 0.12,
+    "neurons": 16
+  },
+  "controls": [
+    {
+      "name": "points",
+      "label": "Practice dots",
+      "hint": "how many practice questions Crammer studies. Each one is a little off, like a smudged answer sheet.",
+      "min": 5,
+      "max": 60,
+      "step": 5
+    }
+  ],
+  "controlsTitle": "Crammer's practice sheet",
+  "successWord": "Exam",
+  "concept": "Overfitting",
+  "learn": "overfitting",
+  "lines": {
+    "broken": "Practice: 100%! I memorised every dot, smudges and all. Wait. Why are the exam dots somewhere else?",
+    "fixed": "With lots of practice the smudges cancel out. I learned the curve, not the dots!"
+  }
+}

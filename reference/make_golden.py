@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
+import curve
 from es import new_adam, practice_round
 from network import forward, weight_count
 from parking_lot import (
@@ -25,6 +26,8 @@ from parking_lot import (
 )
 from rng import make_random, normal
 from sgd import loss_and_gradient, training_step
+from sorter import exam, new_picture, practice_pile
+from sorter import train as train_sorter
 from trainer import train
 
 GOLDEN_DIR = Path(__file__).parent / "golden"
@@ -268,6 +271,73 @@ def build_sgd():
     }
 
 
+CURVE_CASES = [
+    {"settings": {"coffee": 8, "points": 20, "noise": 0, "neurons": 8}, "seed": 1},
+    {"settings": {"coffee": 5, "points": 6, "noise": 0.12, "neurons": 16}, "seed": 2},
+]
+CURVE_ROUNDS = 5
+
+
+def curve_case(case):
+    settings = case["settings"]
+    xs, ys = curve.practice_points(settings["points"], settings["noise"])
+    reports = []
+
+    def save_report(round_number, weights, practice, exam):
+        reports.append({"round": round_number, "practice": float(practice), "exam": float(exam)})
+
+    weights = curve.train(settings, case["seed"], CURVE_ROUNDS, save_report)
+    return {
+        "settings": settings,
+        "seed": case["seed"],
+        "rounds": CURVE_ROUNDS,
+        "practiceXs": xs,
+        "practiceYs": ys,
+        "reports": reports,
+        "weights": weights.tolist(),
+    }
+
+
+def build_curve():
+    exam_xs, exam_ys = curve.exam_points()
+    return {
+        "examXs": exam_xs,
+        "examYs": exam_ys,
+        "cases": [curve_case(case) for case in CURVE_CASES],
+    }
+
+
+SORTER_CASES = [
+    {"settings": {"pictures": 40, "cats": 5}, "seed": 1},
+    {"settings": {"pictures": 20, "cats": 50}, "seed": 2},
+]
+SORTER_ROUNDS = 10
+
+
+def sorter_case(case):
+    reports = []
+
+    def save_report(round_number, weights, results):
+        score, success, _, _ = results
+        reports.append({"round": round_number, "score": float(score), "success": float(success)})
+
+    weights = train_sorter(case["settings"], case["seed"], SORTER_ROUNDS, save_report)
+    return {**case, "rounds": SORTER_ROUNDS, "reports": reports, "weights": weights.tolist()}
+
+
+def build_sorter():
+    random = make_random(3)
+    pictures = [{"isCat": is_cat, "pixels": new_picture(is_cat, random)} for is_cat in [True, False, True]]
+    _, pile_is_cat = practice_pile(40, 5, make_random(1))
+    exam_pictures, exam_is_cat = exam()
+    return {
+        "pictures": pictures,
+        "pile": {"pictures": 40, "cats": 5, "isCat": pile_is_cat},
+        "exam": {"pictures": exam_pictures, "isCat": exam_is_cat},
+        "trainer": [sorter_case(case) for case in SORTER_CASES],
+    }
+
+
 def write_json(path, data):
     with open(path, "w") as file:
         json.dump(data, file)
@@ -282,6 +352,8 @@ def main():
     write_json(GOLDEN_DIR / "es.json", build_es())
     write_json(GOLDEN_DIR / "trainer.json", build_trainer())
     write_json(GOLDEN_DIR / "sgd.json", build_sgd())
+    write_json(GOLDEN_DIR / "curve.json", build_curve())
+    write_json(GOLDEN_DIR / "sorter.json", build_sorter())
 
 
 if __name__ == "__main__":
