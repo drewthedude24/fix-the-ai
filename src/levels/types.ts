@@ -2,8 +2,7 @@
 // These cover the driving worlds. Other kinds of world get their contracts
 // when they are built.
 
-/** Returns a number from 0 up to (not including) 1. Always seeded, so a run can be replayed. */
-export type Random = () => number
+import type { Random } from '../ml/rng'
 
 /** A world the AI acts in, such as the parking lot. */
 export interface World<State> {
@@ -23,12 +22,6 @@ export interface StepResult {
   success: boolean
   /** The attempt is over, for example after a crash. */
   done: boolean
-}
-
-/** A neural network. All of its numbers live in one flat array, so any trainer can change them. */
-export interface Brain {
-  weightCount: number
-  forward(weights: Float64Array, inputs: number[]): number[]
 }
 
 /** One level, loaded from a JSON file. Data only, never code. */
