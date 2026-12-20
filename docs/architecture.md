@@ -9,7 +9,7 @@ Each layer may only use the layers above it in this table. The ML, Worlds and Le
 | Layer   | Folder                   | Job                                                                                    | May use         |
 | ------- | ------------------------ | -------------------------------------------------------------------------------------- | --------------- |
 | ML      | `src/ml/`                | Networks, evolution strategy, gradient descent, seeded random. A port of `reference/`. | nothing         |
-| Worlds  | `src/sim/` (planned)     | Rules of each world: parking lot, curve learner, picture sorter                        | nothing         |
+| Worlds  | `src/sim/`               | Rules of each world: parking lot, curve learner, picture sorter                        | nothing         |
 | Levels  | `src/levels/`            | Level format, loading, win rules, the trainer that joins a level, a world and the ML   | ML, Worlds      |
 | Workers | `src/workers/` (planned) | Run the trainer off the main thread                                                    | Levels          |
 | UI      | `src/ui/`                | Home, level screen, score graph, Learn pages, level maker                              | Workers, Levels |
@@ -26,7 +26,7 @@ Other folders in the plan:
 
 The contracts are the shared shapes that layers use to talk to each other. Their exact shapes live in `src/levels/types.ts`.
 
-- **World:** can start from a random seed, report the numbers the AI senses, advance one step and report what happened (moved, got closer, parked, crashed), and draw itself on a canvas.
+- **World:** `src/sim/parkingLot.ts` is the first one, a direct port of `reference/parking_lot.py`. A world can start from a random seed, report the numbers the AI senses, advance one step and report what happened (moved, got closer, parked, crashed), and draw itself on a canvas.
 - **Brain:** `src/ml/network.ts` turns inputs into outputs using one flat list of weights and a list of layer sizes. Any trainer can change the weights. It is a pair of functions, so it has no entry in the contracts file.
 - **Trainer progress:** after each practice round, reports the round number, score, success rate and best weights so far.
 - **Level:** data only, never code. Holds the character, the world, the goal, the starting (broken) settings, the controls the player may change, the win rule, speech lines and the Learn page.

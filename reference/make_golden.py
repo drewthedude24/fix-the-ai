@@ -5,15 +5,35 @@ fails if the JSON files in reference/golden are out of date.
 """
 
 import json
+import math
 from pathlib import Path
 
 import numpy as np
 
+from es import new_adam, practice_round
 from network import forward, weight_count
+from parking_lot import (
+    LAYER_SIZES,
+    Car,
+    drive,
+    has_crashed,
+    inside_lines,
+    is_parked,
+    new_car,
+    ray_distance,
+    senses,
+)
 from rng import make_random, normal
 
 GOLDEN_DIR = Path(__file__).parent / "golden"
 SEEDS = [1, 42, 4294967295]
+
+FIXED_CARS = [(25, 8, 0, 0), (25, 8, math.pi / 2, 0), (15, 7.5, 0, 1), (8, 8, 0.3, 2)]
+DRIVE_REWARDS = [
+    {"moving": 0, "closer": 10, "inside": 10, "crashing": -10},
+    {"moving": 10, "closer": 0, "inside": 0, "crashing": -10},
+]
+ES_TARGET = [1.0, -2.0, 0.5, 3.0]
 
 
 def build_rng():
@@ -58,6 +78,111 @@ def build_network():
     return {"cases": [add_outputs(case) for case in cases]}
 
 
+def new_car_case(seed):
+    car = new_car(make_random(seed))
+    return {"seed": seed, "x": float(car.x), "y": float(car.y), "angle": float(car.angle)}
+
+
+def build_new_cars():
+    return [new_car_case(seed) for seed in range(1, 6)]
+
+
+def build_rays():
+    r = make_random(11)
+    cases = []
+    for _ in range(20):
+        x = 1.5 + r() * 27
+        y = 1.5 + r() * 13
+        angle = r() * 2 * math.pi - math.pi
+        distance = float(ray_distance(x, y, angle))
+        cases.append({"x": x, "y": y, "angle": angle, "distance": distance})
+    return cases
+
+
+def car_case(x, y, angle, speed):
+    car = Car(x, y, angle, speed)
+    return {
+        "x": float(x),
+        "y": float(y),
+        "angle": float(angle),
+        "speed": float(speed),
+        "crashed": bool(has_crashed(car)),
+        "inside": float(inside_lines(car)),
+        "senses": [float(n) for n in senses(car)],
+        "parked": bool(is_parked(car)),
+    }
+
+
+def build_cars():
+    cases = [car_case(*fixed) for fixed in FIXED_CARS]
+    r = make_random(12)
+    for _ in range(16):
+        x = 2 + r() * 26
+        y = 2 + r() * 12
+        angle = r() * 2 * math.pi - math.pi
+        speed = r() * 2 - 1
+        cases.append(car_case(x, y, angle, speed))
+    return cases
+
+
+def drive_case(i):
+    rewards = DRIVE_REWARDS[i % 2]
+    r = make_random(20 + i)
+    weights = [normal(r) * 0.5 for _ in range(weight_count(LAYER_SIZES))]
+    car = new_car(make_random(30 + i))
+    start = {"x": float(car.x), "y": float(car.y), "angle": float(car.angle)}
+    score = drive(np.array(weights), car, rewards)
+    end = {
+        "x": float(car.x),
+        "y": float(car.y),
+        "angle": float(car.angle),
+        "speed": float(car.speed),
+        "turned": float(car.turned),
+        "crashed": bool(car.crashed),
+    }
+    return {
+        "weights": weights,
+        "start": start,
+        "rewards": rewards,
+        "score": float(score),
+        "end": end,
+        "parked": bool(is_parked(car)),
+    }
+
+
+def build_drives():
+    return [drive_case(i) for i in range(6)]
+
+
+def build_parking_lot():
+    return {
+        "new_cars": build_new_cars(),
+        "rays": build_rays(),
+        "cars": build_cars(),
+        "drives": build_drives(),
+    }
+
+
+def es_score(weights):
+    return -np.sum((weights - np.array(ES_TARGET)) ** 2)
+
+
+def es_case(seed):
+    random = make_random(seed)
+    weights = np.array([normal(random) for _ in ES_TARGET])
+    start = weights.tolist()
+    adam = new_adam(len(ES_TARGET))
+    after_rounds = []
+    for _ in range(3):
+        weights = practice_round(weights, es_score, random, adam)
+        after_rounds.append(weights.tolist())
+    return {"seed": seed, "target": ES_TARGET, "start": start, "after_rounds": after_rounds}
+
+
+def build_es():
+    return {"cases": [es_case(seed) for seed in [1, 2, 3]]}
+
+
 def write_json(path, data):
     with open(path, "w") as file:
         json.dump(data, file)
@@ -68,6 +193,8 @@ def main():
     GOLDEN_DIR.mkdir(exist_ok=True)
     write_json(GOLDEN_DIR / "rng.json", build_rng())
     write_json(GOLDEN_DIR / "network.json", build_network())
+    write_json(GOLDEN_DIR / "parking_lot.json", build_parking_lot())
+    write_json(GOLDEN_DIR / "es.json", build_es())
 
 
 if __name__ == "__main__":
