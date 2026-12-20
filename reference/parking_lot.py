@@ -196,7 +196,7 @@ def drive(weights, car, rewards):
     score = 0
     for _ in range(STEPS_PER_ATTEMPT):
         steering, gas = forward(weights, LAYER_SIZES, senses(car))
-        events = step(car, steering, gas)
+        events = step(car, float(steering), float(gas))  # plain floats, not NumPy numbers
         for name, amount in events.items():
             score += rewards[name] * amount
         if car.crashed:

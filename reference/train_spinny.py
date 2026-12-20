@@ -88,4 +88,5 @@ def main():
     print(f"{result} after {round_number} rounds ({minutes:.1f} minutes)")
 
 
-main()
+if __name__ == "__main__":
+    main()
