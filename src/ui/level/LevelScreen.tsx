@@ -32,20 +32,47 @@ export default function LevelScreen({ level }: { level: Level }) {
   if (running) line = 'Practicing...'
   if (won) line = level.lines.fixed
 
+  const status = running ? 'Practicing' : won ? 'Fixed' : 'Broken'
+
+  function train() {
+    setTries(tries + 1)
+    start(rewards)
+  }
+
   return (
     <main className={styles.page}>
-      <nav>
-        <a href="#/">All levels</a> ·{' '}
+      <nav className={styles.nav}>
+        <a href="#/">← All levels</a>
         <a href={`#/learn/${level.learn}`}>Learn: {level.concept}</a>
       </nav>
-      <h1>{level.name}</h1>
-      <p>{level.goal}</p>
-      <ParkingLot weights={shown?.weights ?? null} />
-      <p className={styles.line}>
-        “{line}” {won && '★'.repeat(stars) + '☆'.repeat(3 - stars)}
-      </p>
-      <div className={styles.columns}>
+      <header className={styles.header}>
         <div>
+          <h1>{level.name}</h1>
+          <p className={styles.goal}>{level.goal}</p>
+        </div>
+        <span className={`${styles.badge} ${styles[status]}`}>{status}</span>
+      </header>
+
+      <div className={styles.layout}>
+        <section className={styles.stage}>
+          <ParkingLot weights={shown?.weights ?? null} />
+          <div className={styles.speech}>
+            <p key={line} className={styles.bubble}>
+              {line}
+            </p>
+            {won && (
+              <div className={styles.stars} aria-label={`${stars} of 3 stars`}>
+                {[1, 2, 3].map((n) => (
+                  <span key={n} className={n <= stars ? styles.earned : ''}>
+                    ★
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className={`panel ${styles.controls}`}>
           <h2>What {level.name} gets points for</h2>
           <RewardSliders
             rewards={rewards}
@@ -53,23 +80,23 @@ export default function LevelScreen({ level }: { level: Level }) {
             disabled={running}
             onChange={setRewards}
           />
+          {/* stop is wired in when the charts branch joins */}
           <button
-            className={styles.train}
-            disabled={running}
-            onClick={() => {
-              setTries(tries + 1)
-              start(rewards)
-            }}
+            className={`primary ${running ? styles.stop : ''}`}
+            onClick={running ? undefined : train}
           >
-            {running ? 'Training...' : 'Train'}
+            {running ? 'Stop' : 'Train'}
           </button>
-        </div>
-        <div>
+        </section>
+
+        <section className="panel">
           <h2>Practice</h2>
           <ScoreGraph history={history} />
+        </section>
+        <section className="panel">
           <h2>{level.name}'s brain</h2>
           <BrainView weights={shown?.weights ?? null} />
-        </div>
+        </section>
       </div>
     </main>
   )
