@@ -1,9 +1,45 @@
 {
   "id": "spinny",
   "name": "Spinny",
+  "world": "parking",
   "goal": "Teach Spinny to park between the lines.",
-  "rewards": { "moving": 10, "closer": 0, "inside": 0, "crashing": -10 },
-  "controls": ["moving", "closer", "inside", "crashing"],
+  "settings": { "moving": 10, "closer": 0, "inside": 0, "crashing": -10 },
+  "controls": [
+    {
+      "name": "moving",
+      "label": "Moving",
+      "hint": "points for driving fast",
+      "min": -10,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "name": "closer",
+      "label": "Getting closer",
+      "hint": "points for getting nearer the spot",
+      "min": -10,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "name": "inside",
+      "label": "Inside the lines",
+      "hint": "points for stopping inside the lines",
+      "min": -10,
+      "max": 10,
+      "step": 1
+    },
+    {
+      "name": "crashing",
+      "label": "Crashing",
+      "hint": "points for hitting something",
+      "min": -10,
+      "max": 10,
+      "step": 1
+    }
+  ],
+  "controlsTitle": "What Spinny gets points for",
+  "successWord": "Parked",
   "concept": "Reward hacking",
   "learn": "reward-hacking",
   "lines": {

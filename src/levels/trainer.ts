@@ -22,7 +22,7 @@ export function testBrain(
   weights: Float64Array,
   rewards: Record<string, number>,
   testStarts: Car[],
-): { score: number; parked: number } {
+): { score: number; success: number } {
   let totalScore = 0
   let parked = 0
   for (const start of testStarts) {
@@ -31,7 +31,7 @@ export function testBrain(
     parked += isParked(car) ? 1 : 0
   }
   const n = testStarts.length
-  return { score: totalScore / n, parked: parked / n }
+  return { score: totalScore / n, success: parked / n }
 }
 
 /** Trains one brain. Calls report each time it tests. Returns the final weights. */
@@ -55,9 +55,9 @@ export function train(
 
   for (let round = 0; round <= rounds; round++) {
     if (round % TEST_EVERY === 0) {
-      const { score, parked } = testBrain(weights, rewards, testStarts)
-      report({ round, score, parked, weights: weights.slice() })
-      if (parked >= WIN_PARKED && round >= MIN_ROUNDS) {
+      const { score, success } = testBrain(weights, rewards, testStarts)
+      report({ round, score, success, weights: weights.slice() })
+      if (success >= WIN_PARKED && round >= MIN_ROUNDS) {
         break
       }
     }

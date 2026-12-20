@@ -24,9 +24,9 @@ function niceStep(range: number): number {
  */
 export function chartPoints(history: Progress[]): {
   score: string
-  parked: string
+  success: string
   ticks: { value: number; y: number }[]
-  latest: { x: number; scoreY: number; parkedY: number } | null
+  latest: { x: number; scoreY: number; successY: number } | null
 } {
   const scores = history.map((p) => p.score)
   const rawLow = Math.min(MIN_LOW, ...scores)
@@ -49,13 +49,13 @@ export function chartPoints(history: Progress[]): {
 
   return {
     score: list((p) => scoreY(p.score)),
-    parked: list((p) => y(p.parked)),
+    success: list((p) => y(p.success)),
     ticks,
     latest: newest
       ? {
           x: x(newest),
           scoreY: scoreY(newest.score),
-          parkedY: y(newest.parked),
+          successY: y(newest.success),
         }
       : null,
   }

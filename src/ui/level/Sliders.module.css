@@ -47,7 +47,7 @@
   background: var(--fill);
 }
 
-/* A track filled from the middle (0) toward the thumb. */
+/* A track filled from 0 toward the thumb. */
 .range {
   appearance: none;
   width: 100%;

@@ -2,21 +2,21 @@ import { describe, expect, it } from 'vitest'
 import type { Progress } from '../../levels/types'
 import { chartPoints } from './chartPoints'
 
-function progress(round: number, score: number, parked: number): Progress {
-  return { round, score, parked, weights: new Float64Array(0) }
+function progress(round: number, score: number, success: number): Progress {
+  return { round, score, success, weights: new Float64Array(0) }
 }
 
 describe('chartPoints', () => {
   it('has no points for an empty history', () => {
     const empty = chartPoints([])
     expect(empty.score).toBe('')
-    expect(empty.parked).toBe('')
+    expect(empty.success).toBe('')
     expect(empty.latest).toBeNull()
   })
 
-  it('puts parked 100% at the top and 0% at the bottom', () => {
-    const { parked } = chartPoints([progress(100, 0, 0), progress(100, 0, 1)])
-    expect(parked).toBe('150,110 150,10')
+  it('puts success 100% at the top and 0% at the bottom', () => {
+    const { success } = chartPoints([progress(100, 0, 0), progress(100, 0, 1)])
+    expect(success).toBe('150,110 150,10')
   })
 
   it('labels the score axis with round numbers that cover the scores', () => {
@@ -38,6 +38,6 @@ describe('chartPoints', () => {
 
   it('marks the newest point', () => {
     const { latest } = chartPoints([progress(0, 0, 0), progress(100, 10, 0.5)])
-    expect(latest).toEqual({ x: 150, scoreY: 10, parkedY: 60 })
+    expect(latest).toEqual({ x: 150, scoreY: 10, successY: 60 })
   })
 })

@@ -5,8 +5,14 @@ import styles from './ScoreGraph.module.css'
 const RIGHT = LEFT + WIDTH
 const BOTTOM = TOP + HEIGHT
 
-export default function ScoreGraph({ history }: { history: Progress[] }) {
-  const { score, parked, ticks, latest } = chartPoints(history)
+export default function ScoreGraph({
+  history,
+  successWord,
+}: {
+  history: Progress[]
+  successWord: string
+}) {
+  const { score, success, ticks, latest } = chartPoints(history)
   const newest = history.at(-1)
 
   return (
@@ -14,7 +20,7 @@ export default function ScoreGraph({ history }: { history: Progress[] }) {
       <svg
         className={styles.graph}
         viewBox="0 0 300 130"
-        aria-label="Score and percent parked by practice round"
+        aria-label={`Score and percent ${successWord.toLowerCase()} by practice round`}
       >
         {ticks.map((tick) => (
           <g key={tick.value}>
@@ -64,7 +70,7 @@ export default function ScoreGraph({ history }: { history: Progress[] }) {
           {MAX_ROUND} rounds
         </text>
         <polyline className={styles.scoreLine} points={score} />
-        <polyline className={styles.parkedLine} points={parked} />
+        <polyline className={styles.parkedLine} points={success} />
         {latest && (
           <>
             <circle
@@ -76,7 +82,7 @@ export default function ScoreGraph({ history }: { history: Progress[] }) {
             <circle
               className={styles.parkedDot}
               cx={latest.x}
-              cy={latest.parkedY}
+              cy={latest.successY}
               r={3}
             />
           </>
@@ -84,12 +90,12 @@ export default function ScoreGraph({ history }: { history: Progress[] }) {
       </svg>
       <p className={styles.legend}>
         <span className={styles.scoreKey}>● Score (left)</span>
-        <span className={styles.parkedKey}>● Parked (right)</span>
+        <span className={styles.parkedKey}>● {successWord} (right)</span>
       </p>
       {newest && (
         <p className={styles.latest}>
-          Round {newest.round}, score {newest.score.toFixed(1)}, parked{' '}
-          {Math.round(newest.parked * 100)}%
+          Round {newest.round}, score {newest.score.toFixed(1)},{' '}
+          {successWord.toLowerCase()} {Math.round(newest.success * 100)}%
         </p>
       )}
     </div>

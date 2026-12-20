@@ -1,4 +1,3 @@
-import { LAYER_SIZES } from '../../sim/parkingLot'
 import { lineLook, weightIndex } from './weightIndex'
 import styles from './BrainView.module.css'
 
@@ -9,39 +8,32 @@ const RIGHT = 48 // room for the output names
 const TOP = 12
 const DRAWING_HEIGHT = 190
 
-// Same order as `senses` in sim/parkingLot.ts.
-const SENSES = [
-  'ray -90°',
-  'ray -45°',
-  'ray -20°',
-  'ray ahead',
-  'ray +20°',
-  'ray +45°',
-  'ray +90°',
-  'spot ahead',
-  'spot beside',
-  'sin',
-  'cos',
-  'speed',
-]
-const OUTPUTS = ['steering', 'gas']
-const COLUMNS = ['senses', 'hidden 1', 'hidden 2', 'outputs']
-
-function position(layer: number, neuron: number) {
-  const gap = (WIDTH - LEFT - RIGHT) / (LAYER_SIZES.length - 1)
-  return {
-    x: LEFT + layer * gap,
-    y: TOP + ((neuron + 0.5) * DRAWING_HEIGHT) / LAYER_SIZES[layer],
-  }
+interface Props {
+  weights: Float64Array | null
+  layerSizes: number[]
+  inputNames: string[]
+  outputNames: string[]
 }
 
 /** The network as labelled columns of circles, with a line for every weight when a brain is given. */
 export default function BrainView({
   weights,
-}: {
-  weights: Float64Array | null
-}) {
-  const last = LAYER_SIZES.length - 1
+  layerSizes,
+  inputNames,
+  outputNames,
+}: Props) {
+  const last = layerSizes.length - 1
+  const columns = layerSizes.map((_, layer) =>
+    layer === 0 ? 'senses' : layer === last ? 'outputs' : `hidden ${layer}`,
+  )
+
+  function position(layer: number, neuron: number) {
+    const gap = (WIDTH - LEFT - RIGHT) / last
+    return {
+      x: LEFT + layer * gap,
+      y: TOP + ((neuron + 0.5) * DRAWING_HEIGHT) / layerSizes[layer],
+    }
+  }
 
   return (
     <svg
@@ -50,11 +42,11 @@ export default function BrainView({
       aria-label="Spinny's brain"
     >
       {weights &&
-        LAYER_SIZES.slice(0, last).map((inputs, layer) =>
-          Array.from({ length: LAYER_SIZES[layer + 1] }, (_, neuron) =>
+        layerSizes.slice(0, last).map((inputs, layer) =>
+          Array.from({ length: layerSizes[layer + 1] }, (_, neuron) =>
             Array.from({ length: inputs }, (_, input) => {
               const look = lineLook(
-                weights[weightIndex(LAYER_SIZES, layer, neuron, input)],
+                weights[weightIndex(layerSizes, layer, neuron, input)],
               )
               const from = position(layer, input)
               const to = position(layer + 1, neuron)
@@ -73,7 +65,7 @@ export default function BrainView({
             }),
           ),
         )}
-      {LAYER_SIZES.map((size, layer) =>
+      {layerSizes.map((size, layer) =>
         Array.from({ length: size }, (_, neuron) => {
           const { x, y } = position(layer, neuron)
           return (
@@ -87,7 +79,7 @@ export default function BrainView({
           )
         }),
       )}
-      {SENSES.map((name, neuron) => (
+      {inputNames.map((name, neuron) => (
         <text
           key={name}
           className={styles.name}
@@ -98,7 +90,7 @@ export default function BrainView({
           {name}
         </text>
       ))}
-      {OUTPUTS.map((name, neuron) => (
+      {outputNames.map((name, neuron) => (
         <text
           key={name}
           className={styles.name}
@@ -108,7 +100,7 @@ export default function BrainView({
           {name}
         </text>
       ))}
-      {COLUMNS.map((name, layer) => (
+      {columns.map((name, layer) => (
         <text
           key={name}
           className={styles.caption}
