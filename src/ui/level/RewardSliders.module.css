@@ -1,0 +1,24 @@
+.slider {
+  margin-bottom: 12px;
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.value {
+  color: var(--accent);
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.range {
+  width: 100%;
+  accent-color: var(--accent);
+}

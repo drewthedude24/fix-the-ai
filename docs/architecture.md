@@ -6,13 +6,13 @@ Fix the AI is a static web app with no backend. There are no accounts and no dat
 
 Each layer may only use the layers above it in this table. The ML, Worlds and Levels layers are pure TypeScript with no browser code, so the same code runs in the game, in tests and in CI.
 
-| Layer   | Folder                   | Job                                                                                    | May use         |
-| ------- | ------------------------ | -------------------------------------------------------------------------------------- | --------------- |
-| ML      | `src/ml/`                | Networks, evolution strategy, gradient descent, seeded random. A port of `reference/`. | nothing         |
-| Worlds  | `src/sim/`               | Rules of each world: parking lot, curve learner, picture sorter                        | nothing         |
-| Levels  | `src/levels/`            | Level format, loading, win rules, the trainer that joins a level, a world and the ML   | ML, Worlds      |
-| Workers | `src/workers/` (planned) | Run the trainer off the main thread                                                    | Levels          |
-| UI      | `src/ui/`                | Home, level screen, score graph, Learn pages, level maker                              | Workers, Levels |
+| Layer   | Folder         | Job                                                                                    | May use         |
+| ------- | -------------- | -------------------------------------------------------------------------------------- | --------------- |
+| ML      | `src/ml/`      | Networks, evolution strategy, gradient descent, seeded random. A port of `reference/`. | nothing         |
+| Worlds  | `src/sim/`     | Rules of each world: parking lot, curve learner, picture sorter                        | nothing         |
+| Levels  | `src/levels/`  | Level format, loading, win rules, the trainer that joins a level, a world and the ML   | ML, Worlds      |
+| Workers | `src/workers/` | Run the trainer off the main thread                                                    | Levels          |
+| UI      | `src/ui/`      | Home, level screen, score graph, Learn pages, level maker                              | Workers, Levels |
 
 Other folders in the plan:
 
