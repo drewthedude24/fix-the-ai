@@ -1,6 +1,7 @@
 import json
 
 from make_golden import GOLDEN_DIR, build_curve, build_es, build_network, build_parking_lot, build_rng, build_sgd, build_trainer
+from make_golden import build_sorter
 
 
 # If one of these fails, run `python3 reference/make_golden.py` and commit the JSON.
@@ -51,3 +52,8 @@ def test_sgd_golden_file_is_up_to_date():
 def test_curve_golden_file_is_up_to_date():
     with open(GOLDEN_DIR / "curve.json") as file:
         assert same(json.load(file), build_curve())
+
+
+def test_sorter_golden_file_is_up_to_date():
+    with open(GOLDEN_DIR / "sorter.json") as file:
+        assert same(json.load(file), build_sorter())

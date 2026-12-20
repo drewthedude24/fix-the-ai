@@ -2,8 +2,15 @@
   "id": "espresso",
   "name": "Espresso",
   "world": "curve",
+  "tagline": "Learns too fast. Never settles.",
+  "clue": "smaller steps",
   "goal": "Help Espresso draw a curve that settles on the dots and passes the exam.",
-  "settings": { "coffee": 8, "points": 20, "noise": 0, "neurons": 8 },
+  "settings": {
+    "coffee": 8,
+    "points": 20,
+    "noise": 0,
+    "neurons": 8
+  },
   "controls": [
     {
       "name": "coffee",

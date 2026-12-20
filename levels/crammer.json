@@ -2,8 +2,15 @@
   "id": "crammer",
   "name": "Crammer",
   "world": "curve",
+  "tagline": "Aces practice. Fails the real test.",
+  "clue": "memorizing is not learning",
   "goal": "Help Crammer pass the real exam, not just the practice sheet.",
-  "settings": { "coffee": 5, "points": 5, "noise": 0.12, "neurons": 16 },
+  "settings": {
+    "coffee": 5,
+    "points": 5,
+    "noise": 0.12,
+    "neurons": 16
+  },
   "controls": [
     {
       "name": "points",

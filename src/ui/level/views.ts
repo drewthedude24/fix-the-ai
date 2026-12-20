@@ -3,6 +3,8 @@ import { layerSizes } from '../../sim/curve'
 import { LAYER_SIZES } from '../../sim/parkingLot'
 import CurveView from './CurveView'
 import ParkingLot from './ParkingLot'
+import { LAYER_SIZES as SORTER_LAYER_SIZES, SIZE } from '../../sim/sorter'
+import SorterView from './SorterView'
 
 interface WorldView {
   /** Shows the world, driven by the given brain. */
@@ -48,6 +50,18 @@ export const VIEWS: Record<string, WorldView> = {
       layerSizes: layerSizes(settings.neurons),
       inputNames: ['x'],
       outputNames: ['y'],
+    }),
+  },
+  sorter: {
+    View: SorterView,
+    brain: () => ({
+      layerSizes: SORTER_LAYER_SIZES,
+      // The picture's 25 pixels, row by row, as in sim/sorter.ts.
+      inputNames: Array.from(
+        { length: SIZE * SIZE },
+        (_, i) => `pixel ${i + 1}`,
+      ),
+      outputNames: ['cat or dog'],
     }),
   },
 }
