@@ -1,0 +1,50 @@
+{
+  "id": "class-imbalance",
+  "title": "Class imbalance",
+  "summary": "If an AI practises on far more of one kind of thing than another, it can learn to always guess the common one. Its score still looks great.",
+  "sections": [
+    {
+      "heading": "What happened to Professor Woof",
+      "paragraphs": [
+        "Woof practised on a pile of 40 pictures. Only 2 were cats. So he learned the easiest trick there is: say \"dog\" every time.",
+        "That trick got 95 percent of his practice pile right. Then he sat a fair exam with 10 dogs and 10 cats. He called every cat a dog."
+      ]
+    },
+    {
+      "heading": "Why the score fooled him",
+      "paragraphs": [
+        "Accuracy means the share of answers that are right. When one kind is rare, you can score high by ignoring it completely. Google's machine learning course gives an example: if 1 percent of cases are positive, a model that always says negative scores 99 percent and is useless.",
+        "During training, each step looks at the whole pile and moves the brain to make fewer mistakes overall. With 38 dogs and 2 cats, almost all of that push is about dogs. The cats barely count."
+      ]
+    },
+    {
+      "heading": "Why more pictures did not help",
+      "paragraphs": [
+        "If you gave Woof 200 pictures with the same 5 percent cats, he still called every exam cat a dog. The mix is the problem, not the amount. Cats were still only one picture in twenty.",
+        "When you made the pile closer to half cats, the cats mattered as much as the dogs, and he learned to tell them apart."
+      ]
+    },
+    {
+      "heading": "It happens for real",
+      "paragraphs": [
+        "Rare things are often the ones we care about. Google's course notes that fraud can be under 0.1 percent of card payments, and a rare illness can be under 0.01 percent of patients.",
+        "People fix this in two main ways. They change the training data so the rare kind shows up more often, for example by using fewer of the common examples. And they measure each kind separately. In this game, the exam mark is the lower of the two: dogs right and cats right. A related measure, balanced accuracy, is the average of how often each kind is found."
+      ]
+    }
+  ],
+  "simplified": "Woof's pictures are tiny 5 by 5 grids made by code, not photos. His brain is very small, with 25 inputs, 6 hidden neurons and one output. He learns by gradient descent with squared error, which is not the usual choice for sorting things into kinds. Real systems usually use a loss called cross entropy. Woof learns slowly on purpose so that the problem shows up within 200 rounds. In our tests, if you let him practise about 5 to 10 times longer on the lopsided pile, he does slowly start to notice the cats.",
+  "sources": [
+    {
+      "label": "Google Machine Learning Crash Course, Datasets: Class-imbalanced datasets",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/imbalanced-datasets"
+    },
+    {
+      "label": "Google Machine Learning Crash Course, Classification: Accuracy, recall, precision",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall"
+    },
+    {
+      "label": "scikit-learn, balanced_accuracy_score",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.balanced_accuracy_score.html"
+    }
+  ]
+}
