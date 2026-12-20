@@ -51,53 +51,42 @@ All three at once: stopped (speed under 0.3), not crashed, and more than 0.9 of 
 
 ## Measured results
 
-One laptop, pure Python, 10 runs at once. A practice round took about 0.9 seconds at the start and about 1 second later.
+One laptop, pure Python, tanh in every layer (decision 001), 10 runs at once. A practice round took about 2 seconds.
 
 Broken rewards (moving 10, closer 0, inside 0, crashing -10):
 
 | Seed | Rounds | Parked | Crashed | Loops | Minutes |
 | ---- | ------ | ------ | ------- | ----- | ------- |
-| 1    | 200    | 0%     | 23%     | 4.07  | 3.4     |
-| 2    | 200    | 0%     | 23%     | 4.06  | 3.5     |
-| 3    | 200    | 0%     | 15%     | 4.43  | 3.6     |
-| 4    | 200    | 0%     | 18%     | 4.26  | 3.6     |
-| 5    | 200    | 0%     | 20%     | 4.21  | 3.4     |
+| 1    | 200    | 0%     | 22%     | 4.12  | 6.5     |
+| 2    | 200    | 0%     | 27%     | 3.89  | 6.2     |
+| 3    | 200    | 0%     | 15%     | 4.43  | 6.6     |
+| 4    | 200    | 0%     | 0%      | 4.96  | 7.1     |
+| 5    | 200    | 0%     | 20%     | 4.21  | 6.3     |
 
 Correct fix (moving 0, closer 10, inside 10, crashing -10):
 
 | Seed | Rounds | Parked | Crashed | Loops | Minutes |
 | ---- | ------ | ------ | ------- | ----- | ------- |
-| 1    | 90     | 100%   | 0%      | 1.69  | 1.8     |
-| 2    | 200    | 0%     | 0%      | 1.63  | 3.9     |
-| 3    | 120    | 97%    | 3%      | 1.72  | 2.3     |
-| 4    | 200    | 0%     | 0%      | 2.04  | 3.8     |
-| 5    | 200    | 0%     | 2%      | 1.88  | 3.8     |
+| 1    | 140    | 100%   | 0%      | 1.60  | 5.1     |
+| 2    | 80     | 100%   | 0%      | 0.92  | 2.7     |
+| 3    | 105    | 100%   | 0%      | 1.64  | 3.8     |
+| 4    | 110    | 100%   | 0%      | 1.25  | 3.8     |
+| 5    | 105    | 100%   | 0%      | 1.37  | 3.6     |
 
-The fix parked in 2 of 5 runs, which is lower than hoped. Starting numbers times 0.5 instead of 0.3 also parked in 2 of 5 runs (seeds 3 and 4), so the starting size is not the cause and the code keeps 0.3.
+With the broken rewards Spinny never parked and turned about 4 loops. With the fix he parked in 5 of 5 runs.
 
-### Is it a porting mistake?
+### With ReLU, before the switch
 
-No. The same 12 brains were driven in this Python and in the prototype (switched to ReLU). Scores and final positions matched to 14 decimal places, crashes included.
+The same five fix runs with ReLU in the hidden layers parked in 2 of 5. That is what led to the bigger ReLU against tanh test in decision 001.
 
-### ReLU against tanh, with more runs
+### Is this Python faithful to the prototype?
 
-The prototype is about 30 times faster than this Python, so the bigger test ran there: one brain training alone, correct rewards, 200 round limit, 21 runs each.
-
-| Hidden layers | Parked   | Median rounds to park | Seconds per round |
-| ------------- | -------- | --------------------- | ----------------- |
-| tanh          | 17 of 21 | 75                    | 0.042             |
-| ReLU          | 10 of 21 | 100                   | 0.029             |
-
-ReLU rounds are about 1.45 times faster, so when it parks it takes about the same time as tanh. It parks about half as often.
-
-In the game six brains train at once, which hides most of this. At these rates at least one of six parks about 98% of the time with ReLU and more than 99.9% with tanh.
-
-This reopens the squashing function choice in decision 001. Nothing in the parking lot or the training loop depends on it.
+Yes. The same 12 brains were driven in this Python and in the prototype. Scores and final positions matched to 14 decimal places, crashes included. That check was run while both still used ReLU.
 
 ## Limits of these numbers
 
-- Only 5 seeds per setting, so 2 of 5 could easily be 1 of 5 or 4 of 5 on another day.
-- Loops is a measure of spinning in circles. Even the runs that parked turned about 1.7 loops, because the car swings around on the way in.
-- The training settings were tuned for the prototype with tanh, not for ReLU.
+- Only 5 seeds per setting.
+- Loops is a measure of spinning in circles. Even the runs that parked turned about 1 to 1.6 loops, because the car swings around on the way in.
 - Random numbers differ from the prototype, which used the browser's generator, so single runs cannot be compared one to one.
-- The 200 round limit is a choice. Some runs that did not park may park given more rounds.
+- The 200 round limit is a choice.
+- These are single brains training alone. In the game six train at once and the best one is kept.

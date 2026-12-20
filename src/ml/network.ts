@@ -16,9 +16,8 @@ export function forward(
 ): number[] {
   let values = inputs
   let position = 0 // how far we have read into the flat list of numbers
-  const lastLayer = layerSizes.length - 2
 
-  for (let layer = 0; layer <= lastLayer; layer++) {
+  for (let layer = 0; layer < layerSizes.length - 1; layer++) {
     const nInputs = layerSizes[layer]
     const nNeurons = layerSizes[layer + 1]
 
@@ -36,11 +35,8 @@ export function forward(
       }
       total += weights[biasStart + neuron]
 
-      if (layer === lastLayer) {
-        next.push(Math.tanh(total)) // outputs are squashed to between -1 and 1
-      } else {
-        next.push(Math.max(0, total)) // ReLU: negative totals become 0
-      }
+      // Squash every total to between -1 and 1.
+      next.push(Math.tanh(total))
     }
     values = next
   }

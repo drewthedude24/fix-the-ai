@@ -23,13 +23,17 @@ def test_forward_matches_numbers_worked_by_hand():
     )
     inputs = [1.0, 0.5]
 
-    # A: 1*1 + 2*0.5 + 0.5 = 2.5   -> ReLU keeps 2.5
-    # B: -1*1 + 1*0.5 + 0  = -0.5  -> ReLU makes it 0
-    # output: 1*2.5 - 2*0 + 0.25 = 2.75 -> tanh
+    # A: 1*1 + 2*0.5 + 0.5 = 2.5   -> squashed to tanh(2.5)
+    # B: -1*1 + 1*0.5 + 0  = -0.5  -> squashed to tanh(-0.5)
+    # output: 1*A - 2*B + 0.25, then squashed again
+    a = math.tanh(2.5)
+    b = math.tanh(-0.5)
+    expected = math.tanh(a - 2 * b + 0.25)
+
     output = forward(weights, [2, 2, 1], inputs)
 
     assert output.shape == (1,)
-    assert math.isclose(output[0], math.tanh(2.75))
+    assert math.isclose(output[0], expected)
 
 
 def test_outputs_stay_between_minus_1_and_1():
