@@ -26,9 +26,8 @@ def forward(weights, layer_sizes, inputs):
     """Runs the inputs through every layer and returns the last layer's outputs."""
     values = np.asarray(inputs, dtype=float)
     position = 0  # how far we have read into the flat list of numbers
-    last_layer = len(layer_sizes) - 2
 
-    for layer, (n_inputs, n_neurons) in enumerate(zip(layer_sizes, layer_sizes[1:])):
+    for n_inputs, n_neurons in zip(layer_sizes, layer_sizes[1:]):
         # This layer's numbers: a grid of weights (one row per neuron), then one bias per neuron.
         grid = weights[position : position + n_neurons * n_inputs].reshape(n_neurons, n_inputs)
         position += n_neurons * n_inputs
@@ -38,9 +37,7 @@ def forward(weights, layer_sizes, inputs):
         # Each neuron: its weighted sum of the inputs, plus its bias.
         totals = grid @ values + biases
 
-        if layer == last_layer:
-            values = np.tanh(totals)  # outputs are squashed to between -1 and 1
-        else:
-            values = np.maximum(0, totals)  # ReLU: negative totals become 0
+        # Squash every total to between -1 and 1.
+        values = np.tanh(totals)
 
     return values
