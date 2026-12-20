@@ -14,7 +14,7 @@ import ScoreGraph from './ScoreGraph'
 export default function LevelScreen({ level }: { level: Level }) {
   const [rewards, setRewards] = useState(level.rewards)
   const [tries, setTries] = useState(0)
-  const { history, running, start } = useTraining()
+  const { history, running, start, stop } = useTraining()
 
   // On opening, the AI practices once with the broken rewards.
   useEffect(() => start(level.rewards), [start, level])
@@ -80,10 +80,9 @@ export default function LevelScreen({ level }: { level: Level }) {
             disabled={running}
             onChange={setRewards}
           />
-          {/* stop is wired in when the charts branch joins */}
           <button
             className={`primary ${running ? styles.stop : ''}`}
-            onClick={running ? undefined : train}
+            onClick={running ? stop : train}
           >
             {running ? 'Stop' : 'Train'}
           </button>

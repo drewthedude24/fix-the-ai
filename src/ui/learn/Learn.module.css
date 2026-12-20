@@ -5,6 +5,12 @@
   line-height: 1.7;
 }
 
+.page h1 {
+  font-size: var(--text-big);
+  color: var(--accent);
+  line-height: 1.2;
+}
+
 .page a {
   color: var(--accent);
 }
@@ -19,8 +25,8 @@
   padding: 0 1rem;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
-  border-radius: 6px;
+  border-left: 4px solid var(--info);
+  border-radius: var(--radius-small);
 }
 
 .play {
@@ -28,6 +34,6 @@
   margin-top: 1.5rem;
   padding: 0.6rem 1.2rem;
   border: 1px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   text-decoration: none;
 }
