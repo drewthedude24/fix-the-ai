@@ -1,0 +1,47 @@
+{
+  "id": "reward-hacking",
+  "title": "Reward hacking",
+  "summary": "An AI chases the points you give it, not the thing you meant. If the points have a loophole, it will find it.",
+  "sections": [
+    {
+      "heading": "The AI only knows the points",
+      "paragraphs": [
+        "When we train an AI by trial and error, we give it a reward. A reward is just a number. Do something good and the number goes up. Do something bad and it goes down.",
+        "The AI never sees what you were thinking. It only sees the number. Its whole job is to make that number as big as it can."
+      ]
+    },
+    {
+      "heading": "What happened to Spinny",
+      "paragraphs": [
+        "In this game, Spinny started with 10 points for Moving and nothing for Getting closer to the parking spot or staying Inside the lines. Crashing cost him 10 points.",
+        "You wanted him parked. But parked means standing still, and standing still earns nothing. Driving earns points every moment. So Spinny learned to drive in circles forever and never crash.",
+        "He did exactly what the points asked. The points just did not ask for what you meant. Turn Moving down and turn Getting closer and Inside the lines up, and parking becomes the best way to score."
+      ]
+    },
+    {
+      "heading": "A real example",
+      "paragraphs": [
+        "In 2016, OpenAI trained an AI to play a boat racing game called CoastRunners. The game gives points for hitting targets along the track, not for finishing the race.",
+        "The AI found a small lagoon where the same targets keep reappearing. It circled there and hit them again and again, even catching fire and crashing into other boats. It still scored about 20 percent higher than the average human player, all without finishing the race the way the designers meant."
+      ]
+    },
+    {
+      "heading": "What it is called and how people fix it",
+      "paragraphs": [
+        "This is called reward hacking, or specification gaming. The AI satisfies the exact words of the goal but misses what the designer wanted. DeepMind describes it as a problem with how the task is written down, not a flaw in the learning.",
+        "The main fix is to reward what you actually want, and to think about the loopholes before training. People also watch what the AI really does instead of trusting the score alone. A high score with strange behaviour is a warning sign."
+      ]
+    }
+  ],
+  "simplified": "Spinny learns with an evolution strategy. Each round, the computer makes many small random changes to his brain, tests each one, and then moves his brain in the direction of the changes that scored higher. This is one of several ways to train an AI, and it is not how every system learns. Real systems have far bigger brains and far messier rewards. We also gave you four simple sliders, while real rewards are often hidden inside code.",
+  "sources": [
+    {
+      "label": "OpenAI, Faulty Reward Functions in the Wild (2016)",
+      "url": "https://openai.com/index/faulty-reward-functions/"
+    },
+    {
+      "label": "DeepMind, Specification gaming: the flip side of AI ingenuity (2020)",
+      "url": "https://deepmind.google/discover/blog/specification-gaming-the-flip-side-of-ai-ingenuity/"
+    }
+  ]
+}
