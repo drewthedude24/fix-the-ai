@@ -17,7 +17,7 @@ Each layer may only use the layers above it in this table. The ML, Worlds and Le
 Other folders in the plan:
 
 - `reference/`: the Python ML reference, its pytest tests and the golden JSON files it produces.
-- `levels/` (planned): one JSON file per level.
+- `levels/`: one JSON file per level.
 - `learn/` (planned): one Markdown file per concept.
 - `scripts/` (planned): headless level checker.
 - `docs/`: this architecture page and the ML decision notes.
@@ -26,11 +26,11 @@ Other folders in the plan:
 
 The contracts are the shared shapes that layers use to talk to each other. Their exact shapes live in `src/levels/types.ts`.
 
-- **World:** `src/sim/parkingLot.ts` is the first one, a direct port of `reference/parking_lot.py`. A world can start from a random seed, report the numbers the AI senses, advance one step and report what happened (moved, got closer, parked, crashed), and draw itself on a canvas.
+- **World:** `src/sim/parkingLot.ts` is the only one so far, a direct port of `reference/parking_lot.py`. It is plain functions. A shared World contract gets written when a second world exists.
 - **Brain:** `src/ml/network.ts` turns inputs into outputs using one flat list of weights and a list of layer sizes. Any trainer can change the weights. It is a pair of functions, so it has no entry in the contracts file.
-- **Trainer progress:** after each practice round, reports the round number, score, success rate and best weights so far.
-- **Level:** data only, never code. Holds the character, the world, the goal, the starting (broken) settings, the controls the player may change, the win rule, speech lines and the Learn page.
-- **Worker messages:** the screen sends `start` and `stop`. The worker sends back `progress`, `done` and `error`.
+- **Trainer progress:** every few practice rounds the trainer tests the brain and reports the round number, the average score, the share of attempts that parked, and the weights.
+- **Level:** data only, never code. Holds the name, the goal, the starting (broken) rewards, the rewards the player may change, and the character's lines.
+- **Worker messages:** the screen sends the rewards and a seed. The worker sends back `progress` messages and then `done`. To stop early, the screen ends the worker.
 
 Contracts for the non-car worlds will be added when those worlds are built.
 
@@ -45,7 +45,7 @@ Contracts for the non-car worlds will be added when those worlds are built.
 
 - Everything random takes a seed, so any run can be replayed and tested.
 - Levels are data. A shared or player-made level is validated before it loads and can never run code.
-- A new level in an existing world needs no code, only a JSON file. A new world needs one file in `src/sim/` that meets the World contract.
+- A new level in an existing world needs no code, only a JSON file. A new world needs one file in `src/sim/`.
 - No layer reaches around another. The UI never calls the ML directly.
 
 ## Python reference and TypeScript port
