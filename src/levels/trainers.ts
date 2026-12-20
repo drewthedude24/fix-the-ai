@@ -1,3 +1,4 @@
+import { trainCurve, WIN_EXAM } from './curveTrainer'
 import { MAX_ROUNDS, train, WIN_PARKED } from './trainer'
 import type { Trainer } from './types'
 
@@ -8,5 +9,11 @@ export const TRAINERS: Record<string, Trainer> = {
       train(settings, seed, MAX_ROUNDS, report)
     },
     winAt: WIN_PARKED,
+  },
+  curve: {
+    train: (settings, seed, report) => {
+      trainCurve(settings, seed, MAX_ROUNDS, report)
+    },
+    winAt: WIN_EXAM,
   },
 }
