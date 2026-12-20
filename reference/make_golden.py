@@ -24,6 +24,7 @@ from parking_lot import (
     senses,
 )
 from rng import make_random, normal
+from trainer import train
 
 GOLDEN_DIR = Path(__file__).parent / "golden"
 SEEDS = [1, 42, 4294967295]
@@ -34,6 +35,11 @@ DRIVE_REWARDS = [
     {"moving": 10, "closer": 0, "inside": 0, "crashing": -10},
 ]
 ES_TARGET = [1.0, -2.0, 0.5, 3.0]
+TRAINER_CASES = [
+    {"rewards": {"moving": 10, "closer": 0, "inside": 0, "crashing": -10}, "seed": 1},
+    {"rewards": {"moving": 0, "closer": 10, "inside": 10, "crashing": -10}, "seed": 2},
+]
+TRAINER_ROUNDS = 5
 
 
 def build_rng():
@@ -183,6 +189,27 @@ def build_es():
     return {"cases": [es_case(seed) for seed in [1, 2, 3]]}
 
 
+def trainer_case(case):
+    reports = []
+
+    def save_report(round_number, weights, results):
+        score, parked, _, _ = results
+        reports.append({"round": round_number, "score": float(score), "parked": float(parked)})
+
+    weights = train(case["rewards"], case["seed"], TRAINER_ROUNDS, save_report)
+    return {
+        "rewards": case["rewards"],
+        "seed": case["seed"],
+        "rounds": TRAINER_ROUNDS,
+        "reports": reports,
+        "weights": weights.tolist(),
+    }
+
+
+def build_trainer():
+    return {"cases": [trainer_case(case) for case in TRAINER_CASES]}
+
+
 def write_json(path, data):
     with open(path, "w") as file:
         json.dump(data, file)
@@ -195,6 +222,7 @@ def main():
     write_json(GOLDEN_DIR / "network.json", build_network())
     write_json(GOLDEN_DIR / "parking_lot.json", build_parking_lot())
     write_json(GOLDEN_DIR / "es.json", build_es())
+    write_json(GOLDEN_DIR / "trainer.json", build_trainer())
 
 
 if __name__ == "__main__":
