@@ -1,29 +1,17 @@
 import { useId } from 'react'
-import styles from './RewardSliders.module.css'
-
-const WORDS: Record<string, { label: string; hint: string }> = {
-  moving: { label: 'Moving', hint: 'points for driving fast' },
-  closer: {
-    label: 'Getting closer',
-    hint: 'points for getting nearer the spot',
-  },
-  inside: {
-    label: 'Inside the lines',
-    hint: 'points for stopping inside the lines',
-  },
-  crashing: { label: 'Crashing', hint: 'points for hitting something' },
-}
+import type { Control } from '../../levels/types'
+import styles from './Sliders.module.css'
 
 interface Props {
-  rewards: Record<string, number>
-  controls: string[]
+  settings: Record<string, number>
+  controls: Control[]
   disabled: boolean
-  onChange: (rewards: Record<string, number>) => void
+  onChange: (settings: Record<string, number>) => void
 }
 
-/** One slider for each reward the player may change. */
-export default function RewardSliders({
-  rewards,
+/** One slider for each setting the player may change. */
+export default function Sliders({
+  settings,
   controls,
   disabled,
   onChange,
@@ -32,37 +20,43 @@ export default function RewardSliders({
 
   return (
     <div>
-      {controls.map((name) => {
-        const words = WORDS[name]
-        const value = rewards[name]
-        const sign = value > 0 ? 'positive' : value < 0 ? 'negative' : 'zero'
-        // Colour the track from the middle (0) out to the thumb.
-        const at = ((value + 10) / 20) * 100
-        const from = Math.min(50, at)
-        const to = Math.max(50, at)
+      {controls.map(({ name, label, hint, min, max, step }) => {
+        const value = settings[name]
+        const crossesZero = min < 0 && max > 0
+        const sign =
+          value < 0
+            ? 'negative'
+            : value > 0 || !crossesZero
+              ? 'positive'
+              : 'zero'
+        // Colour the track from 0 (or the left end) out to the thumb.
+        const at = ((value - min) / (max - min)) * 100
+        const origin = crossesZero ? (-min / (max - min)) * 100 : 0
+        const from = Math.min(origin, at)
+        const to = Math.max(origin, at)
         return (
           <div key={name} className={styles.slider}>
             <label className={styles.name} htmlFor={`${id}-${name}`}>
-              {words?.label ?? name}
+              {label}
               <span className={`${styles.value} ${styles[sign]}`}>
-                {value > 0 ? `+${value}` : value}
+                {value > 0 && crossesZero ? `+${value}` : value}
               </span>
             </label>
-            {words && <p className={styles.hint}>{words.hint}</p>}
+            <p className={styles.hint}>{hint}</p>
             <input
               id={`${id}-${name}`}
               className={`${styles.range} ${styles[sign]}`}
               type="range"
-              min={-10}
-              max={10}
-              step={1}
+              min={min}
+              max={max}
+              step={step}
               value={value}
               style={{
                 background: `linear-gradient(to right, var(--panel-raised) ${from}%, var(--fill) ${from}%, var(--fill) ${to}%, var(--panel-raised) ${to}%)`,
               }}
               disabled={disabled}
               onChange={(event) =>
-                onChange({ ...rewards, [name]: Number(event.target.value) })
+                onChange({ ...settings, [name]: Number(event.target.value) })
               }
             />
           </div>

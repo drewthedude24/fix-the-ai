@@ -26,13 +26,11 @@ Other folders in the plan:
 
 The contracts are the shared shapes that layers use to talk to each other. Their exact shapes live in `src/levels/types.ts`.
 
-- **World:** `src/sim/parkingLot.ts` is the only one so far, a direct port of `reference/parking_lot.py`. It is plain functions. A shared World contract gets written when a second world exists.
+- **World:** the rules of one world, as plain functions in `src/sim/`. `src/sim/parkingLot.ts` is a direct port of `reference/parking_lot.py`. A level names its world with `world`. Two lookups turn that name into code: `TRAINERS` in `src/levels/trainers.ts` (the trainer and the share of tests that must succeed to win) and `VIEWS` in `src/ui/level/views.ts` (what the player sees, and the brain's layer sizes and input and output names).
 - **Brain:** `src/ml/network.ts` turns inputs into outputs using one flat list of weights and a list of layer sizes. Any trainer can change the weights. It is a pair of functions, so it has no entry in the contracts file.
-- **Trainer progress:** every few practice rounds the trainer tests the brain and reports the round number, the average score, the share of attempts that parked, and the weights.
-- **Level:** data only, never code. Holds the name, the goal, the starting (broken) rewards, the rewards the player may change, and the character's lines.
-- **Worker messages:** the screen sends the rewards and a seed. The worker sends back `progress` messages and then `done`. To stop early, the screen ends the worker.
-
-Contracts for the non-car worlds will be added when those worlds are built.
+- **Trainer progress:** every 5 rounds, up to 200, the trainer tests the brain and reports the round number, the average score, the share of tests that succeeded, and the weights. A round is whatever unit of practice the world chooses.
+- **Level:** data only, never code. Holds the name, the world, the goal, the starting (broken) settings, the controls (one slider each: label, hint, range), the words for the sliders' heading and for a successful test, and the character's lines.
+- **Worker messages:** the screen sends the world's name, the settings and a seed. The worker sends back `progress` messages and then `done`. To stop early, the screen ends the worker.
 
 ## What happens when the player presses Train
 
@@ -45,7 +43,7 @@ Contracts for the non-car worlds will be added when those worlds are built.
 
 - Everything random takes a seed, so any run can be replayed and tested.
 - Levels are data. A shared or player-made level is validated before it loads and can never run code.
-- A new level in an existing world needs no code, only a JSON file. A new world needs one file in `src/sim/`.
+- A new level in an existing world needs no code, only a JSON file. A new world needs its rules in `src/sim/`, a trainer entry in `src/levels/trainers.ts` and a view entry in `src/ui/level/views.ts`.
 - No layer reaches around another. The UI never calls the ML directly.
 
 ## Python reference and TypeScript port

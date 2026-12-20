@@ -1,27 +1,31 @@
 import { useEffect, useState } from 'react'
-import { WIN_PARKED } from '../../levels/trainer'
+import { TRAINERS } from '../../levels/trainers'
 import type { Level } from '../../levels/types'
 import { better } from '../../workers/history'
 import { useTraining } from '../../workers/useTraining'
 import { saveStars } from '../stars'
 import BrainView from './BrainView'
 import styles from './LevelScreen.module.css'
-import ParkingLot from './ParkingLot'
-import RewardSliders from './RewardSliders'
 import ScoreGraph from './ScoreGraph'
+import Sliders from './Sliders'
+import { VIEWS } from './views'
 
 /** One level: watch the AI, change its rewards, press Train, watch it learn again. */
 export default function LevelScreen({ level }: { level: Level }) {
-  const [rewards, setRewards] = useState(level.rewards)
+  const [settings, setSettings] = useState(level.settings)
   const [tries, setTries] = useState(0)
-  const { history, running, start, stop } = useTraining()
+  const { history, running, start, stop } = useTraining(level.world)
 
   // On opening, the AI practices once with the broken rewards.
-  useEffect(() => start(level.rewards), [start, level])
+  useEffect(() => start(level.settings), [start, level])
 
   // While training, show the newest brain. Afterwards, show the best one.
   const shown = running ? history.at(-1) : history.reduce(better, history[0])
-  const won = !running && shown !== undefined && shown.parked >= WIN_PARKED
+  const won =
+    !running &&
+    shown !== undefined &&
+    shown.success >= TRAINERS[level.world].winAt
+  const { View, brain } = VIEWS[level.world]
   const stars = tries <= 1 ? 3 : tries <= 3 ? 2 : 1
 
   useEffect(() => {
@@ -36,7 +40,7 @@ export default function LevelScreen({ level }: { level: Level }) {
 
   function train() {
     setTries(tries + 1)
-    start(rewards)
+    start(settings)
   }
 
   return (
@@ -55,7 +59,7 @@ export default function LevelScreen({ level }: { level: Level }) {
 
       <div className={styles.layout}>
         <section className={styles.stage}>
-          <ParkingLot weights={shown?.weights ?? null} />
+          <View weights={shown?.weights ?? null} settings={settings} />
           <div className={styles.speech}>
             <p key={line} className={styles.bubble}>
               {line}
@@ -73,12 +77,12 @@ export default function LevelScreen({ level }: { level: Level }) {
         </section>
 
         <section className={`panel ${styles.controls}`}>
-          <h2>What {level.name} gets points for</h2>
-          <RewardSliders
-            rewards={rewards}
+          <h2>{level.controlsTitle}</h2>
+          <Sliders
+            settings={settings}
             controls={level.controls}
             disabled={running}
-            onChange={setRewards}
+            onChange={setSettings}
           />
           <button
             className={`primary ${running ? styles.stop : ''}`}
@@ -90,11 +94,11 @@ export default function LevelScreen({ level }: { level: Level }) {
 
         <section className="panel">
           <h2>Practice</h2>
-          <ScoreGraph history={history} />
+          <ScoreGraph history={history} successWord={level.successWord} />
         </section>
         <section className="panel">
           <h2>{level.name}'s brain</h2>
-          <BrainView weights={shown?.weights ?? null} />
+          <BrainView weights={shown?.weights ?? null} {...brain(settings)} />
         </section>
       </div>
     </main>
