@@ -1,3 +1,4 @@
+import { MIN_ROUNDS, STOP_AT_SUCCESS } from '../levels/trainer'
 import type { Progress } from '../levels/types'
 
 /** Same as CHECK_EVERY in trainer.ts: a report every 5 practice rounds. */
@@ -38,4 +39,15 @@ export function bestPerRound(
   return rounds
     .filter((reports) => all || reports.length === workers)
     .map((reports) => reports.reduce(better))
+}
+
+/**
+ * The brain training ended with: the one that practised well enough to stop early,
+ * or else the best brain of the last round. A lucky early brain never counts.
+ */
+export function trainedBrain(history: Progress[]): Progress | undefined {
+  const stopped = history.findLast(
+    (p) => p.round >= MIN_ROUNDS && p.success >= STOP_AT_SUCCESS,
+  )
+  return stopped ?? history.at(-1)
 }

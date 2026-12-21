@@ -10,7 +10,7 @@ const CHECK_STARTS = 60
 const CHECK_EVERY = 5
 /** Training stops once this share of the practice check starts succeed. */
 export const STOP_AT_SUCCESS = 0.95
-const MIN_ROUNDS = 20
+export const MIN_ROUNDS = 20
 const START_WEIGHT_SPREAD = 0.3
 
 /** The most practice rounds the game trains for. */

@@ -1,0 +1,48 @@
+{
+  "id": "playing-it-safe",
+  "title": "Playing it safe",
+  "summary": "A big punishment can teach an AI to avoid the punishment, instead of doing the job.",
+  "sections": [
+    {
+      "heading": "You hand out points",
+      "picture": "hoops-points",
+      "paragraphs": [
+        "Brick started with 10 points for a basket and minus 10 for an airball, a shot that touches nothing at all.",
+        "Hitting the rim or the backboard cost nothing."
+      ]
+    },
+    {
+      "heading": "He found a safe spot",
+      "picture": "hoops-brick",
+      "paragraphs": [
+        "A hard throw at the backboard never misses everything, so it never loses points.",
+        "Clank, every time. Zero points is better than minus 10."
+      ]
+    },
+    {
+      "heading": "Safe means stuck",
+      "picture": "hoops-stuck",
+      "paragraphs": [
+        "Baskets were too rare to learn from, so the penalty was the only thing he could learn from.",
+        "It taught him what not to do, never what to do."
+      ]
+    },
+    {
+      "heading": "Ease off and show the way",
+      "picture": "hoops-fixed",
+      "paragraphs": [
+        "Pay points for coming down close to the rim, and make an airball cost little or nothing.",
+        "Now trying is safe, and every shot says which way is better."
+      ]
+    },
+    {
+      "heading": "It has a name",
+      "paragraphs": [
+        "Call it playing it safe: the punishment was learned, the job was not.",
+        "It mirrors Spinny and Chip, whose rewards paid for the wrong thing. Here a penalty did."
+      ]
+    }
+  ],
+  "simplified": "Brick learns with an evolution strategy, like Spinny. Each round the computer makes many small random changes to his brain, shoots with each one, and moves his brain toward the changes that scored higher. He only senses how far he is from the hoop, and his gym is flat and seen from the side. Paying for close shots is the bigger half of the fix in this game: with it, he can sometimes learn even with the full penalty, just far less reliably.",
+  "sources": []
+}

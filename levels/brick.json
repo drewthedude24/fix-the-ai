@@ -1,0 +1,56 @@
+{
+  "id": "brick",
+  "order": 4,
+  "name": "Brick",
+  "world": "hoops",
+  "tagline": "Should sink the shot. Clanks it off the backboard instead.",
+  "clue": "what does an airball cost him, and what does a clank cost?",
+  "goal": "Teach Brick to sink the shot.",
+  "settings": {
+    "score": 10,
+    "close": 0,
+    "airball": -10
+  },
+  "controls": [
+    {
+      "name": "score",
+      "label": "Scoring",
+      "hint": "the ball goes through the hoop",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "signed": true
+    },
+    {
+      "name": "close",
+      "label": "Close to the rim",
+      "hint": "the ball comes down near the ring, in or not",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "signed": true
+    },
+    {
+      "name": "airball",
+      "label": "Missing everything",
+      "hint": "points taken away when a shot touches nothing, not even the rim",
+      "min": -10,
+      "max": 0,
+      "step": 1,
+      "signed": true
+    }
+  ],
+  "controlsTitle": "What Brick gets points for",
+  "successWord": "Sank one",
+  "concept": "Playing it safe",
+  "learn": "playing-it-safe",
+  "lines": {
+    "broken": "An airball costs me 10. A clank costs me nothing. So I clank.",
+    "bricking": "Clank! Clank! An airball costs me 10, a clank costs nothing. So I hit the backboard.",
+    "airballing": "Whiff! Most of my shots touch nothing at all.",
+    "guessing": "Clank, whiff, clank. I'm just chucking it and hoping.",
+    "sinking": "Swish! I sink one from most spots now. Go on, test me!",
+    "failedTest": "New spots, and I didn't sink one from enough of them.",
+    "fixed": "Swish! Aiming for the hoop beats hiding behind the backboard."
+  }
+}

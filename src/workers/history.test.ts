@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { Progress } from '../levels/types'
-import { addReport, better, bestPerRound } from './history'
+import { addReport, better, bestPerRound, trainedBrain } from './history'
 
 function report(round: number, success: number, score: number): Progress {
   return { round, success, score, weights: new Float64Array(0) }
@@ -46,4 +46,16 @@ test('bestPerRound shows unfinished rounds when asked for all', () => {
   rounds = addReport(rounds, report(0, 0.1, 0))
   rounds = addReport(rounds, report(5, 0.9, 1))
   expect(bestPerRound(rounds, 2, true).map((p) => p.round)).toEqual([0, 5])
+})
+
+test('trainedBrain ignores a lucky early brain and takes the last round', () => {
+  const lucky = report(15, 1, 5)
+  const last = report(200, 0.1, 9)
+  expect(trainedBrain([lucky, report(100, 0.2, 7), last])).toBe(last)
+})
+
+test('trainedBrain takes the brain that practised well enough to stop', () => {
+  const winner = report(35, 0.97, 8)
+  const faster = report(45, 0.5, 6)
+  expect(trainedBrain([report(0, 0, 0), winner, faster])).toBe(winner)
 })
