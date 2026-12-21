@@ -1,7 +1,8 @@
 """Writes the golden files: inputs and outputs that the TypeScript port must reproduce.
 
 Run `python3 reference/make_golden.py` after changing the Python. test_golden.py
-fails if the JSON files in reference/golden are out of date.
+fails if the JSON files in reference/golden are out of date. This file covers the shared
+pieces only: each world writes its own golden file with reference/make_golden_<world>.py.
 """
 
 import math
