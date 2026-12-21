@@ -1,8 +1,8 @@
-"""The gym Airball shoots in.
+"""The gym Brick shoots in.
 
 Plain floats and the math module only, so this ports to TypeScript number for number.
 The gym is seen from the side, in metres. x runs left to right, y runs up from the floor.
-Airball stands on the left and shoots at the hoop on the right.
+Brick stands on the left and shoots at the hoop on the right.
 """
 
 import math
@@ -20,7 +20,7 @@ BALL_RADIUS = 0.12
 BOARD_X = HOOP_X + 0.38  # front face of the backboard
 BOARD_BOTTOM = HOOP_Y - 0.15
 BOARD_TOP = HOOP_Y + 0.9
-HAND_HEIGHT = 1.6  # where Airball lets go of the ball
+HAND_HEIGHT = 1.6  # where Brick lets go of the ball
 BOUNCE = 0.6  # share of speed kept after hitting the rim or the board
 
 NEAREST = 1.5  # practice spots run from this far from the hoop...
