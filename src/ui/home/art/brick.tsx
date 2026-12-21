@@ -1,4 +1,4 @@
-// Airball in his gym, shrugging at a shot that fell short of the hoop.
+// Brick in his gym, wincing as his hard throw clanks off the backboard. Again.
 
 const ball = (x: number, y: number, r: number) => (
   <g transform={`translate(${x} ${y})`}>
@@ -62,39 +62,63 @@ const art = (
     />
     <path d="M150 42h20" stroke="#e5533d" strokeWidth="2.5" />
 
-    {/* The shot that fell short, and where it landed */}
+    {/* Three hard throws at the backboard, the newest brightest, and the ball bouncing back off it */}
     <path
-      d="M50 50Q95 6 132 78"
+      d="M52 52Q110 4 169 26"
       fill="none"
-      stroke="#fff6e0"
+      stroke="#e8705f"
       strokeWidth="1.5"
       strokeDasharray="2 4"
       strokeLinecap="round"
-      opacity=".8"
+      opacity=".3"
     />
-    {ball(133, 82, 5)}
+    <path
+      d="M52 52Q110 10 169 32"
+      fill="none"
+      stroke="#e8705f"
+      strokeWidth="1.5"
+      strokeDasharray="2 4"
+      strokeLinecap="round"
+      opacity=".5"
+    />
+    <path
+      d="M52 52Q110 0 169 29Q150 46 128 72"
+      fill="none"
+      stroke="#e8705f"
+      strokeWidth="1.6"
+      strokeDasharray="2 4"
+      strokeLinecap="round"
+    />
+    {ball(129, 70, 5)}
+    <path
+      d="M163 22l-5-5M163 31h-7M163 38l-5 4"
+      stroke="#ffd8cf"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
     <text
-      x="112"
-      y="70"
-      fontSize="10"
-      fill="#fff6e0"
-      transform="rotate(-6 112 70)"
+      x="136"
+      y="16"
+      fontSize="11"
+      fontWeight="800"
+      fill="#ffd8cf"
+      transform="rotate(-8 136 16)"
     >
-      whiff
+      CLANK
     </text>
 
-    {/* Airball: red number 0 jersey, sweatband, visor face, arms up in a shrug */}
+    {/* Brick: red number 0 jersey, sweatband, visor face wincing, hands up, a bead of sweat */}
     <ellipse cx="44" cy="100" rx="16" ry="3" fill="#5c3a17" opacity=".3" />
     <rect x="36" y="94" width="7" height="5" rx="2" fill="#e5533d" />
     <rect x="46" y="94" width="7" height="5" rx="2" fill="#e5533d" />
     <path
-      d="M33 76l-9-8M55 76l9-8"
+      d="M34 76l-6-10M55 76l6-10"
       stroke="#9aa4a8"
       strokeWidth="3"
       strokeLinecap="round"
     />
-    <circle cx="23" cy="67" r="3" fill="#f3ead8" />
-    <circle cx="65" cy="67" r="3" fill="#f3ead8" />
+    <circle cx="27" cy="65" r="3" fill="#f3ead8" />
+    <circle cx="62" cy="65" r="3" fill="#f3ead8" />
     <rect x="34" y="72" width="21" height="23" rx="4" fill="#e5533d" />
     <text
       x="44.5"
@@ -110,12 +134,13 @@ const art = (
     <rect x="31" y="51" width="27" height="4" fill="#e5533d" />
     <rect x="34" y="57" width="21" height="11" rx="4" fill="#1d2a30" />
     <path
-      d="M38 61l3 2M51 61l-3 2M41 66q3-2 6 0"
+      d="M37 60l4 2.5l-4 2.5M52 60l-4 2.5l4 2.5M40 67l1.5-1.2l1.5 1.2l1.5-1.2l1.5 1.2l1.5-1.2l1.5 1.2"
       fill="none"
       stroke="#7fe0d0"
       strokeWidth="1.3"
       strokeLinecap="round"
     />
+    <path d="M61 52q3 4 0 6q-3-2 0-6z" fill="#9fd8f0" />
     <path d="M44.5 49v-4" stroke="#9aa4a8" strokeWidth="1.5" />
     <circle cx="44.5" cy="44" r="2" fill="#ffc24a" />
   </>
