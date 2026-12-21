@@ -16,10 +16,10 @@ export const MAX_STROKES = 25 // enough strokes for a tapping Chip to show what 
 export const SHORTEST_SHOT = 0.4
 export const LONGEST_SHOT = 24
 const MOST_AIM = 0.5 // radians either side of the hole
-const DISTANCE_WOBBLE = 0.08 // a shot flies up to 8% shorter or longer than meant
+const DISTANCE_WOBBLE = 0.05 // a shot flies up to 5% shorter or longer than meant
 const AIM_WOBBLE = 0.04 // and up to this many radians off line
 const SAND_SHOT = 0.5 // a shot out of sand flies half as far
-export const CUP_RADIUS = 0.7 // a ball stopping this close to the hole drops in
+export const CUP_RADIUS = 0.9 // a ball stopping this close to the hole drops in
 const NO_WATER = 1.5 // what the water senses read when no water lies on the way to the hole
 
 export const EXAM_SEED = 2026 // every player's Test uses the same holes

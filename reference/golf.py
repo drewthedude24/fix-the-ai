@@ -21,10 +21,10 @@ MAX_STROKES = 25  # enough strokes for a tapping Chip to show what he does
 SHORTEST_SHOT = 0.4
 LONGEST_SHOT = 24
 MOST_AIM = 0.5  # radians either side of the hole
-DISTANCE_WOBBLE = 0.08  # a shot flies up to 8% shorter or longer than meant
+DISTANCE_WOBBLE = 0.05  # a shot flies up to 5% shorter or longer than meant
 AIM_WOBBLE = 0.04  # and up to this many radians off line
 SAND_SHOT = 0.5  # a shot out of sand flies half as far
-CUP_RADIUS = 0.7  # a ball stopping this close to the hole drops in
+CUP_RADIUS = 0.9  # a ball stopping this close to the hole drops in
 NO_WATER = 1.5  # what the water senses read when no water lies on the way to the hole
 
 EXAM_SEED = 2026  # every player's Test uses the same holes
