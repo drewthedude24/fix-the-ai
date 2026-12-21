@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Level } from '../../levels/types'
 import { WORLDS } from '../../levels/worlds'
-import { better } from '../../workers/history'
+import { trainedBrain } from '../../workers/history'
 import { useTraining } from '../../workers/useTraining'
 import { saveStars } from '../stars'
 import BrainView from './BrainView'
@@ -28,8 +28,8 @@ export default function LevelScreen({ level }: { level: Level }) {
   // On opening, the AI practices once with the broken rewards.
   useEffect(() => start(level.settings), [start, level])
 
-  // While training, show the newest brain. Afterwards, show the best one.
-  const shown = running ? history.at(-1) : history.reduce(better, history[0])
+  // While training, show the newest brain. Afterwards, the one training ended with.
+  const shown = running ? history.at(-1) : trainedBrain(history)
   const passes = results?.filter(Boolean).length ?? 0
   const passed =
     results !== null && passes / results.length >= WORLDS[level.world].winAt

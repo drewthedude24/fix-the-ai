@@ -1,0 +1,7 @@
+.canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 11 / 6.1; /* WIDTH / (TOP + FLOOR_DEPTH) in Gym.tsx */
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
