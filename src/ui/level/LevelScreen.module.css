@@ -46,7 +46,7 @@
   color: var(--text-dim);
 }
 
-/* Broken / Practicing / Fixed */
+/* Broken / Practicing / Ready to test / Testing / Fixed */
 .badge {
   flex-shrink: 0;
   padding: 5px 14px;
@@ -67,9 +67,87 @@
   color: var(--accent);
 }
 
+.Readytotest {
+  background: #1e2f45;
+  color: var(--info);
+}
+
+.Testing {
+  background: #1e2f45;
+  color: var(--info);
+}
+
 .Fixed {
   background: #1d3d24;
   color: var(--good);
+}
+
+/* The world, with the speed chip over its bottom left corner. */
+.world {
+  position: relative;
+}
+
+.speed {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: rgb(17 24 39 / 80%);
+  border-radius: 999px;
+}
+
+.speed button {
+  padding: 3px 10px;
+  font: 700 var(--text-small) var(--font-fun);
+  color: var(--text-dim);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.speed .chosen {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+/* Train and Test side by side once there is a brain to test. */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.again {
+  color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.again:active {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+/* The Test's result, under the speech bubble. */
+.passed,
+.failed {
+  margin: 12px 0 0;
+  font: 700 18px var(--font-fun);
+}
+
+.passed {
+  color: var(--good);
+}
+
+.failed {
+  color: var(--bad);
 }
 
 /* Lot on the left, controls on the right; graph and brain underneath. */
@@ -165,7 +243,8 @@
     animation-delay: 0.3s;
   }
 
-  .Practicing {
+  .Practicing,
+  .Testing {
     animation: pulse 1.2s ease-in-out infinite;
   }
 

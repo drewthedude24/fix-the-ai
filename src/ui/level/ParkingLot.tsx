@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { world } from '../../levels/worlds/parking'
 import { forward } from '../../ml/network'
 import { makeRandom } from '../../ml/rng'
 import {
@@ -24,6 +25,7 @@ import {
   type Car,
 } from '../../sim/parkingLot'
 import styles from './ParkingLot.module.css'
+import type { ViewProps } from './views'
 
 const PAUSE_MS = 700
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -123,6 +125,50 @@ function drawShout(ctx: CanvasRenderingContext2D, car: Car, text: string) {
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillText(text, x + width / 2, y + 0.75)
+}
+
+/** The Test's progress in the top left corner: a tick or a cross per start played, a ring per start to come. */
+function drawMarks(
+  ctx: CanvasRenderingContext2D,
+  results: boolean[],
+  total: number,
+) {
+  ctx.fillStyle = 'rgb(17 24 39 / 80%)'
+  ctx.beginPath()
+  ctx.roundRect(0.8, 0.8, 4.2 + total * 1.5, 2, 1)
+  ctx.fill()
+  ctx.fillStyle = '#fff'
+  ctx.font = '700 0.9px system-ui, sans-serif'
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('Test', 1.5, 1.85)
+  ctx.lineWidth = 0.12
+  for (let i = 0; i < total; i++) {
+    const x = 4.6 + i * 1.5
+    const result = results[i]
+    ctx.beginPath()
+    ctx.arc(x, 1.8, 0.55, 0, 2 * Math.PI)
+    if (result === undefined) {
+      ctx.strokeStyle = 'rgb(255 255 255 / 50%)'
+      ctx.stroke()
+      continue
+    }
+    ctx.fillStyle = result ? '#5dcaa5' : '#e8705f'
+    ctx.fill()
+    ctx.strokeStyle = '#111827'
+    ctx.beginPath()
+    if (result) {
+      ctx.moveTo(x - 0.25, 1.8)
+      ctx.lineTo(x - 0.05, 2.05)
+      ctx.lineTo(x + 0.28, 1.55)
+    } else {
+      ctx.moveTo(x - 0.22, 1.58)
+      ctx.lineTo(x + 0.22, 2.02)
+      ctx.moveTo(x - 0.22, 2.02)
+      ctx.lineTo(x + 0.22, 1.58)
+    }
+    ctx.stroke()
+  }
 }
 
 function draw(
@@ -247,17 +293,22 @@ function draw(
 /**
  * The lot, with Spinny driving the given brain over and over. With no brain, Spinny just sits at a start.
  * A new brain takes over at the start of the next attempt, so training never cuts a drive short.
+ * While `testing`, he drives each exam start once instead, and the result of each is what he
+ * actually did there, judged by `isParked` as the trainer's `exam` judges it.
  */
 export default function ParkingLot({
   weights,
-}: {
-  weights: Float64Array | null
-}) {
+  settings,
+  speed,
+  testing,
+  onTested,
+}: ViewProps) {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const latest = useRef(weights)
+  // The animation reads the newest props through these, so it never restarts.
+  const latest = useRef({ weights, settings, speed, testing, onTested })
   useEffect(() => {
-    latest.current = weights
-  }, [weights])
+    latest.current = { weights, settings, speed, testing, onTested }
+  }, [weights, settings, speed, testing, onTested])
 
   useEffect(() => {
     const element = canvas.current!
@@ -265,28 +316,58 @@ export default function ParkingLot({
     let seed = 1
     let car = newCar(makeRandom(seed))
     let trail: number[][] = []
-    let brain = latest.current
+    let brain = latest.current.weights
     let ticks = 0
     let pauseUntil = 0
     let frame = 0
+    let testing = false
+    let examStarts: Car[] = []
+    let results: boolean[] = []
+    let reported = false
 
     function animate(now: number) {
+      // Start the Test, or go back to practice, when the screen says so.
+      if (latest.current.testing !== testing) {
+        testing = latest.current.testing
+        examStarts = testing ? world.examStarts(latest.current.settings) : []
+        results = []
+        reported = false
+        brain = latest.current.weights
+        car = testing ? { ...examStarts[0] } : newCar(makeRandom(++seed))
+        trail = []
+        ticks = 0
+        pauseUntil = 0
+      }
+
       const over = car.crashed || ticks >= STEPS_PER_ATTEMPT
-      if (!brain || (over && now >= pauseUntil)) {
-        brain = latest.current
+      if (!testing && (!brain || (over && now >= pauseUntil))) {
+        brain = latest.current.weights
       }
       if (brain && now >= pauseUntil) {
-        if (over) {
+        if (over && !testing) {
           car = newCar(makeRandom(++seed))
           trail = []
           ticks = 0
-        } else {
-          const [steering, gas] = forward(brain, LAYER_SIZES, senses(car))
-          step(car, steering, gas)
-          trail.push([car.x, car.y])
-          ticks++
-          if (car.crashed || ticks >= STEPS_PER_ATTEMPT) {
-            pauseUntil = now + PAUSE_MS
+        } else if (over && results.length < examStarts.length) {
+          car = { ...examStarts[results.length] }
+          trail = []
+          ticks = 0
+        } else if (over && !reported) {
+          // Every exam start is played. Stays put until the screen ends the Test.
+          reported = true
+          latest.current.onTested(results)
+        } else if (!over) {
+          // `speed` ticks per frame.
+          for (let i = 0; i < latest.current.speed; i++) {
+            const [steering, gas] = forward(brain, LAYER_SIZES, senses(car))
+            step(car, steering, gas)
+            trail.push([car.x, car.y])
+            ticks++
+            if (car.crashed || ticks >= STEPS_PER_ATTEMPT) {
+              pauseUntil = now + PAUSE_MS
+              if (testing) results = [...results, isParked(car)]
+              break
+            }
           }
         }
       }
@@ -297,6 +378,7 @@ export default function ParkingLot({
         element.height = Math.round((width * LOT_HEIGHT) / LOT_WIDTH)
       }
       draw(ctx, width / LOT_WIDTH, car, trail, brain !== null, now)
+      if (testing) drawMarks(ctx, results, examStarts.length)
       frame = requestAnimationFrame(animate)
     }
     frame = requestAnimationFrame(animate)
