@@ -1,5 +1,6 @@
 {
   "id": "spinny",
+  "order": 1,
   "name": "Spinny",
   "world": "parking",
   "tagline": "Should park. Spins instead.",

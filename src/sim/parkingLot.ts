@@ -30,6 +30,9 @@ export const CAR_LENGTH = 2.4 // used to measure how much of the car is inside t
 export const STEPS_PER_ATTEMPT = 150
 export const TIME_STEP = 0.1
 
+export const EXAM_SEED = 2026 // every player's Test uses the same starts
+export const EXAM_STARTS = 5
+
 export interface Car {
   x: number
   y: number

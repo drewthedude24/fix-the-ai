@@ -1,12 +1,13 @@
 import { expect, test } from 'vitest'
 import golden from '../../reference/golden/trainer.json'
 import type { Progress } from './types'
-import { train } from './trainer'
+import { exam, train } from './trainer'
+import { world } from './worlds/parking'
 
 golden.cases.forEach((c, i) => {
   test(`trainer ${i} matches Python`, () => {
     const reports: Progress[] = []
-    const weights = train(c.rewards, c.seed, c.rounds, (progress) =>
+    const weights = train(world, c.rewards, c.seed, c.rounds, (progress) =>
       reports.push(progress),
     )
 
@@ -21,4 +22,10 @@ golden.cases.forEach((c, i) => {
       expect(weights[w]).toBeCloseTo(expected, 9)
     })
   })
+})
+
+test('exam gives one result per exam start', () => {
+  const weights = new Float64Array(golden.cases[0].weights)
+  const results = exam(world, weights, golden.cases[0].rewards)
+  expect(results).toHaveLength(world.examStarts({}).length)
 })
