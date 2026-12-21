@@ -22,7 +22,7 @@ import type { ViewProps } from './views'
 import styles from './GolfCourse.module.css'
 
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
-const AIMING_TICKS = 24 // Chip lines up each shot for this many ticks
+const AIMING_TICKS = 22 // Chip lines up each shot for this many ticks
 const PAUSE_MS = 1300 // after a hole, so the result can be read
 const CHIP_SIZE = 1 / 19 // Chip is drawn in pixels of the mockup, this many units each
 const HAND = 'Patrick Hand, ui-rounded, system-ui, sans-serif'
@@ -72,11 +72,11 @@ function newRound(hole: Hole): Round {
   }
 }
 
-/** Chip parks behind and left of the ball, staying on the course. */
+/** Chip parks just behind and left of the ball, so the ball stays in sight, and on the course. */
 function chipSpot(ball: Ball): [number, number] {
   return [
     Math.max(2.3, ball.x - 3.4),
-    Math.min(H - 0.4, Math.max(5.6, ball.y + 0.3)),
+    Math.min(H - 0.4, Math.max(5.6, ball.y - 0.7)),
   ]
 }
 
@@ -667,8 +667,8 @@ function drawFace(ctx: CanvasRenderingContext2D, mood: Mood, lookX: number) {
       ctx.lineTo(x + 6, -32)
       ctx.stroke()
     } else if (mood === 'oops') {
-      ctx.moveTo(x - 6, x < 0 ? -36 : -33) // worried tilt
-      ctx.lineTo(x + 6, x < 0 ? -33 : -36)
+      ctx.moveTo(x - 6, x < 0 ? -33 : -36) // worried brows, raised in the middle
+      ctx.lineTo(x + 6, x < 0 ? -36 : -33)
       ctx.stroke()
       ctx.beginPath()
       ctx.arc(x, -29, 2.6, 0, 2 * Math.PI)
@@ -755,17 +755,46 @@ function drawPopups(ctx: CanvasRenderingContext2D, round: Round, now: number) {
   ctx.globalAlpha = 1
 }
 
-/** The scorecard, clipped to the top left corner. Drawn in screen pixels times `k`, so it stays readable. */
+/**
+ * The corner for the scorecard (top left, top right or bottom right) that hides none of the tee,
+ * the flag and the pond. Sizes and the answer are in course units.
+ */
+function cardCorner(hole: Hole, cardWidth: number, cardHeight: number) {
+  const corners = [
+    [0, 0],
+    [W - cardWidth, 0],
+    [W - cardWidth, H - cardHeight],
+  ]
+  const keepClear = [
+    [hole.teeX, hole.teeY],
+    [hole.flagX, hole.flagY],
+    [hole.flagX + 1, hole.flagY - 3], // the top of the flag
+    [hole.pond[0], hole.pond[1]],
+  ]
+  const clear = ([left, top]: number[]) =>
+    keepClear.every(
+      ([x, y]) =>
+        x < left - 1.2 ||
+        x > left + cardWidth + 1.2 ||
+        y < top - 1.2 ||
+        y > top + cardHeight + 1.2,
+    )
+  return corners.find(clear) ?? corners[0]
+}
+
+/** The scorecard, at (x, y). Drawn in screen pixels times `k`, so it stays readable. */
 function drawScorecard(
   ctx: CanvasRenderingContext2D,
   k: number,
+  x: number,
+  y: number,
   round: Round,
   title: string,
 ) {
   const strokes = round.ball.strokes
   ctx.save()
   ctx.scale(k, k)
-  ctx.translate(14, 12)
+  ctx.translate(x, y)
   ctx.rotate(-0.04)
   ctx.fillStyle = 'rgb(13 36 20 / 35%)'
   ctx.beginPath()
@@ -821,18 +850,19 @@ function drawScorecard(
   ctx.restore()
 }
 
-/** The Test's progress at the top right: a tick or cross per hole played, a ring per hole to come. */
+/** The Test's progress under the scorecard: a tick or cross per hole played, a ring per hole to come. */
 function drawMarks(
   ctx: CanvasRenderingContext2D,
   k: number,
-  width: number,
+  x: number,
+  y: number,
   results: boolean[],
   total: number,
 ) {
   const pill = 54 + total * 22
   ctx.save()
   ctx.scale(k, k)
-  ctx.translate(width / k - pill - 14, 14)
+  ctx.translate(x, y)
   ctx.fillStyle = 'rgb(17 24 39 / 80%)'
   ctx.beginPath()
   ctx.roundRect(0, 0, pill, 30, 15)
@@ -931,7 +961,7 @@ export default function GolfCourse({
           fromY: ball.y,
           toX,
           toY,
-          ticks: Math.round(8 + length * 1.4),
+          ticks: Math.round(10 + length * 2.2),
         }
         round.tick = 0
         return
@@ -1099,10 +1129,17 @@ export default function GolfCourse({
         devicePixelRatio
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       const title = testing
-        ? `Test hole ${Math.min(results.length + (isOver(ball) ? 0 : 1), examHoles.length)} of ${examHoles.length}`
-        : `Practice hole ${practiceHoles + 1}`
-      drawScorecard(ctx, k, round, title)
-      if (testing) drawMarks(ctx, k, width, results, examHoles.length)
+        ? `Test ${Math.min(results.length + (isOver(ball) ? 0 : 1), examHoles.length)} of ${examHoles.length}`
+        : `Hole ${practiceHoles + 1}`
+      const [left, top] = cardCorner(
+        hole,
+        (178 * k) / scale,
+        ((testing ? 156 : 120) * k) / scale,
+      )
+      const x = (left * scale) / k + 14
+      const y = (top * scale) / k + 12
+      drawScorecard(ctx, k, x, y, round, title)
+      if (testing) drawMarks(ctx, k, x, y + 112, results, examHoles.length)
     }
 
     frame = requestAnimationFrame(animate)
