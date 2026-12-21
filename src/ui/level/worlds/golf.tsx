@@ -11,7 +11,7 @@ import {
   teeUp,
 } from '../../../sim/golf'
 import type { WorldView } from '../views'
-import GolfCourse from './GolfCourse'
+import GolfCourse from '../GolfCourse'
 
 const HOLES = 6
 

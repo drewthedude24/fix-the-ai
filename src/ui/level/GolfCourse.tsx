@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { nextLanding, world } from '../../../levels/worlds/golf'
-import { makeRandom } from '../../../ml/rng'
+import { nextLanding, world } from '../../levels/worlds/golf'
+import { makeRandom } from '../../ml/rng'
 import {
   type Ball,
   type Circle,
@@ -17,8 +17,8 @@ import {
   onFairway,
   PAR,
   teeUp,
-} from '../../../sim/golf'
-import type { ViewProps } from '../views'
+} from '../../sim/golf'
+import type { ViewProps } from './views'
 import styles from './GolfCourse.module.css'
 
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
