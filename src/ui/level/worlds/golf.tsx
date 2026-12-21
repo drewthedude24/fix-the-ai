@@ -18,7 +18,7 @@ const HOLES = 6
 /**
  * What a brain mostly does, in one word, so Chip's line can match it:
  * "par" (makes par on most holes), "slow" (finishes most holes, but not in par),
- * "splashing" (2 or more splashes a hole), "tapping" (tiny shots, mostly never finishing)
+ * "splashing" (3 or more splashes a hole), "tapping" (tiny shots, mostly never finishing)
  * or "wandering" (bigger shots, mostly never finishing).
  */
 function golfBehaviour(weights: Float64Array): string {
@@ -43,7 +43,7 @@ function golfBehaviour(weights: Float64Array): string {
   }
   if (pars > HOLES / 2) return 'par'
   if (holed > HOLES / 2) return 'slow'
-  if (splashes >= 2 * HOLES) return 'splashing'
+  if (splashes >= 3 * HOLES) return 'splashing'
   if (distance / shots < 2) return 'tapping'
   return 'wandering'
 }
