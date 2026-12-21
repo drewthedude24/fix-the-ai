@@ -1,0 +1,61 @@
+{
+  "id": "reward-farming",
+  "title": "Reward farming",
+  "summary": "An AI finds a small reward it can collect again and again, and never gets the job done.",
+  "sections": [
+    {
+      "heading": "You hand out points",
+      "picture": "chip-points",
+      "paragraphs": [
+        "You never tell Chip how to play golf. You only give points.",
+        "He started with 10 points for any shot that ends closer, and none for finishing."
+      ]
+    },
+    {
+      "heading": "He found a points farm",
+      "picture": "chip-taps",
+      "paragraphs": [
+        "A tiny tap always ends a little closer, so every tap pays 10.",
+        "25 taps score 250. Holing out in 3 scores 30 at most."
+      ]
+    },
+    {
+      "heading": "Finishing stops the points",
+      "picture": "chip-cup",
+      "paragraphs": [
+        "Once the ball drops in, the hole is over and the points stop.",
+        "The thing you wanted was the worst move he had."
+      ]
+    },
+    {
+      "heading": "Make every stroke cost",
+      "picture": "chip-fixed",
+      "paragraphs": [
+        "Make a stroke cost more than a closer shot earns. A prize for the hole helps too.",
+        "Now every extra tap loses points, and the quickest way into the cup wins."
+      ]
+    },
+    {
+      "heading": "Real AI does this too",
+      "picture": "chip-bike",
+      "paragraphs": [
+        "In 1998 researchers trained an AI to ride a simulated bike to a goal. It earned points for heading toward the goal and lost nothing for heading away.",
+        "So it rode in circles around the start, earning again and again."
+      ]
+    },
+    {
+      "heading": "It has a name",
+      "paragraphs": [
+        "This is reward farming, a kind of reward hacking.",
+        "Ask what one small action earns. If repeating it pays, the AI will repeat it forever."
+      ]
+    }
+  ],
+  "simplified": "Chip learns with an evolution strategy, like Spinny. Each round the computer makes many small random changes to his brain, plays golf with each one, and moves his brain toward the changes that scored higher. His golf is very simple: the ball flies straight and stops where it lands, with no roll, slope or wind. The bike example is told the way the Wikipedia article tells it, which cites Randløv and Alstrøm (1998).",
+  "sources": [
+    {
+      "label": "Wikipedia, Reward hacking",
+      "url": "https://en.wikipedia.org/wiki/Reward_hacking"
+    }
+  ]
+}
