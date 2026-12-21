@@ -5,39 +5,48 @@
   "tagline": "Should park. Spins instead.",
   "clue": "look at what earns points",
   "goal": "Teach Spinny to park between the lines.",
-  "settings": { "moving": 10, "closer": 0, "inside": 0, "crashing": -10 },
+  "settings": {
+    "moving": 10,
+    "closer": 0,
+    "inside": 0,
+    "crashing": -10
+  },
   "controls": [
     {
       "name": "moving",
       "label": "Moving",
       "hint": "points for driving fast",
-      "min": -10,
+      "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "signed": true
     },
     {
       "name": "closer",
       "label": "Getting closer",
       "hint": "points for getting nearer the spot",
-      "min": -10,
+      "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "signed": true
     },
     {
       "name": "inside",
       "label": "Inside the lines",
       "hint": "points for stopping inside the lines",
-      "min": -10,
+      "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "signed": true
     },
     {
       "name": "crashing",
       "label": "Crashing",
-      "hint": "points for hitting something",
+      "hint": "points taken away for hitting something",
       "min": -10,
-      "max": 10,
-      "step": 1
+      "max": 0,
+      "step": 1,
+      "signed": true
     }
   ],
   "controlsTitle": "What Spinny gets points for",
@@ -46,6 +55,10 @@
   "learn": "reward-hacking",
   "lines": {
     "broken": "Wheee! You said moving is good, so I never stop!",
+    "spinning": "Wheee! Moving pays, so I never stop!",
+    "still": "Moving doesn't pay, so I'm not going anywhere.",
+    "crashing": "Ouch! Nobody told me crashing was bad.",
+    "lost": "I'm driving around, but nothing here pays me to park.",
     "fixed": "Ohhh, you wanted me in the box. Parked it!"
   }
 }

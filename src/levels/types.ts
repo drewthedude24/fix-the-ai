@@ -7,9 +7,12 @@ export interface Control {
   label: string
   /** A few words saying what the setting does. */
   hint: string
+  /** Points run from 0 up, penalties from a negative number up to 0. */
   min: number
   max: number
   step: number
+  /** True for points and penalties, so a positive value shows a + sign. */
+  signed?: boolean
 }
 
 /** One level, loaded from a JSON file in levels/. Data only, never code. */
@@ -32,8 +35,11 @@ export interface Level {
   controlsTitle: string
   /** What a successful test is called on the graph, for example "Parked". */
   successWord: string
-  /** What the character says before and after it is fixed. */
-  lines: { broken: string; fixed: string }
+  /**
+   * What the character says. `fixed` after a win, otherwise the line named after what
+   * its brain is doing (the world's `behaviour` word), or `broken` if there is none.
+   */
+  lines: { broken: string; fixed: string } & Record<string, string>
   /** The idea this level teaches, as shown to the player, for example "Reward hacking". */
   concept: string
   /** Id of this concept's Learn page: the file name in learn/ without .json. */

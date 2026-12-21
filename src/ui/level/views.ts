@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { layerSizes } from '../../sim/curve'
+import { parkingBehaviour } from '../../levels/parkingBehaviour'
 import { LAYER_SIZES } from '../../sim/parkingLot'
 import CurveView from './CurveView'
 import ParkingLot from './ParkingLot'
@@ -12,6 +13,8 @@ interface WorldView {
     weights: Float64Array | null
     settings: Record<string, number>
   }>
+  /** One word for what this brain mostly does. The level's `lines` has a line for each word. */
+  behaviour?: (weights: Float64Array) => string
   /** The brain's shape and the names shown on its inputs and outputs. */
   brain: (settings: Record<string, number>) => {
     layerSizes: number[]
@@ -24,6 +27,7 @@ interface WorldView {
 export const VIEWS: Record<string, WorldView> = {
   parking: {
     View: ParkingLot,
+    behaviour: parkingBehaviour,
     brain: () => ({
       layerSizes: LAYER_SIZES,
       // Same order as `senses` in sim/parkingLot.ts.

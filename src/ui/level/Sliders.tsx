@@ -20,18 +20,13 @@ export default function Sliders({
 
   return (
     <div>
-      {controls.map(({ name, label, hint, min, max, step }) => {
+      {controls.map(({ name, label, hint, min, max, step, signed }) => {
         const value = settings[name]
-        const crossesZero = min < 0 && max > 0
-        const sign =
-          value < 0
-            ? 'negative'
-            : value > 0 || !crossesZero
-              ? 'positive'
-              : 'zero'
-        // Colour the track from 0 (or the left end) out to the thumb.
+        const sign = value < 0 ? 'negative' : value > 0 ? 'positive' : 'zero'
+        // Colour the track from where 0 sits (the left end for points, the right end
+        // for penalties) out to the thumb.
         const at = ((value - min) / (max - min)) * 100
-        const origin = crossesZero ? (-min / (max - min)) * 100 : 0
+        const origin = Math.min(100, Math.max(0, (-min / (max - min)) * 100))
         const from = Math.min(origin, at)
         const to = Math.max(origin, at)
         return (
@@ -39,7 +34,7 @@ export default function Sliders({
             <label className={styles.name} htmlFor={`${id}-${name}`}>
               {label}
               <span className={`${styles.value} ${styles[sign]}`}>
-                {value > 0 && crossesZero ? `+${value}` : value}
+                {value > 0 && signed ? `+${value}` : value}
               </span>
             </label>
             <p className={styles.hint}>{hint}</p>

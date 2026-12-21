@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { TRAINERS } from '../../levels/trainers'
 import type { Level } from '../../levels/types'
 import { better } from '../../workers/history'
@@ -25,14 +25,20 @@ export default function LevelScreen({ level }: { level: Level }) {
     !running &&
     shown !== undefined &&
     shown.success >= TRAINERS[level.world].winAt
-  const { View, brain } = VIEWS[level.world]
+  const view = VIEWS[level.world]
+  const { View, brain } = view
   const stars = tries <= 1 ? 3 : tries <= 3 ? 2 : 1
 
   useEffect(() => {
     if (won) saveStars(level.id, stars)
   }, [won, level, stars])
 
-  let line = level.lines.broken
+  // The line matches what the shown brain actually does.
+  const behaviour = useMemo(
+    () => (shown && view.behaviour ? view.behaviour(shown.weights) : 'broken'),
+    [shown, view],
+  )
+  let line = level.lines[behaviour] ?? level.lines.broken
   if (running) line = 'Practicing...'
   if (won) line = level.lines.fixed
 
