@@ -14,14 +14,10 @@ LAYER_SIZES = [12, 16, 16, 2]
 
 LOT_WIDTH = 30
 LOT_HEIGHT = 16
-SPOT_X = 25  # centre of the parking spot
-SPOT_Y = 8
 SPOT_HALF_LENGTH = 3  # the spot's lines run along x
 SPOT_HALF_WIDTH = 0.6
-
-PARKED_CAR = (22.6, 3.3, 27.4, 5.7)  # the blue car: left, top, right, bottom
-CONES = [(15, 7.3), (15, 8.7)]  # centre of each cone
 CONE_RADIUS = 0.5
+MAX_SHIFT = 2.5  # how far a new lot moves the spot, the blue car and the cones up or down
 
 RAY_ANGLES = [-1.57, -0.79, -0.35, 0, 0.35, 0.79, 1.57]  # relative to where the car points
 RAY_REACH = 8
@@ -36,6 +32,35 @@ EXAM_SEED = 2026  # every player's Test uses the same starts
 EXAM_STARTS = 5
 
 
+@dataclass(frozen=True)
+class Lot:
+    """Where things are in one lot. Spinny always starts on the left side."""
+
+    spot_x: float  # centre of the parking spot
+    spot_y: float
+    parked_car: tuple  # the blue car: left, top, right, bottom
+    cones: tuple  # centre of each cone
+
+
+STANDARD_LOT = Lot(25, 8, (22.6, 3.3, 27.4, 5.7), ((15, 7.3), (15, 8.7)))
+
+
+def new_lot(random):
+    """The standard lot with the spot, the blue car and the cones all moved up or down together.
+
+    Moving them together keeps the way into the spot clear and nothing overlapping.
+    Each moves the same amount, up to MAX_SHIFT either way, so everything stays inside the lot.
+    """
+    shift = (random() * 2 - 1) * MAX_SHIFT
+    left, top, right, bottom = STANDARD_LOT.parked_car
+    return Lot(
+        STANDARD_LOT.spot_x,
+        STANDARD_LOT.spot_y + shift,
+        (left, top + shift, right, bottom + shift),
+        tuple((x, y + shift) for x, y in STANDARD_LOT.cones),
+    )
+
+
 @dataclass
 class Car:
     x: float
@@ -44,17 +69,18 @@ class Car:
     speed: float = 0.0
     turned: float = 0.0  # total turning so far, ignoring direction
     crashed: bool = False
+    lot: Lot = STANDARD_LOT  # the lot this car drives in
 
 
-def new_car(random):
+def new_car(random, lot=STANDARD_LOT):
     """A car at a random start on the left side of the lot, stopped."""
     x = 3 + random() * 6
     y = 4 + random() * 8
     angle = (random() - 0.5) * 1.6
-    return Car(x, y, angle)
+    return Car(x, y, angle, lot=lot)
 
 
-def ray_distance(x, y, angle):
+def ray_distance(lot, x, y, angle):
     """How far a ray from (x, y) travels before hitting a wall, the parked car or a cone.
 
     Never more than RAY_REACH.
@@ -70,7 +96,7 @@ def ray_distance(x, y, angle):
     nearest = min(nearest, to_x_wall, to_y_wall)
 
     # Parked car: a box. Find when the ray is inside the box's x range and y range.
-    left, top, right, bottom = PARKED_CAR
+    left, top, right, bottom = lot.parked_car
     x_a = (left - x) / dx
     x_b = (right - x) / dx
     y_a = (top - y) / dy
@@ -81,7 +107,7 @@ def ray_distance(x, y, angle):
         nearest = enters
 
     # Cones: circles. Solve for where the ray first touches each circle.
-    for cone_x, cone_y in CONES:
+    for cone_x, cone_y in lot.cones:
         to_cone_x = cone_x - x
         to_cone_y = cone_y - y
         along = to_cone_x * dx + to_cone_y * dy  # how far along the ray the cone's centre is
@@ -106,13 +132,13 @@ def has_crashed(car):
             return True
 
         # Parked car: the closest point of its box to this circle's centre.
-        left, top, right, bottom = PARKED_CAR
+        left, top, right, bottom = car.lot.parked_car
         gap_x = max(left, min(x, right)) - x
         gap_y = max(top, min(y, bottom)) - y
         if gap_x**2 + gap_y**2 < BODY_RADIUS**2:
             return True
 
-        for cone_x, cone_y in CONES:
+        for cone_x, cone_y in car.lot.cones:
             if (cone_x - x) ** 2 + (cone_y - y) ** 2 < (BODY_RADIUS + CONE_RADIUS) ** 2:
                 return True
     return False
@@ -127,10 +153,11 @@ def inside_lines(car):
     dy = math.sin(car.angle) * CAR_LENGTH or 1e-9
 
     # Position along the segment (-1 to 1 is the car) where it crosses each pair of lines.
-    x_a = (SPOT_X - SPOT_HALF_LENGTH - car.x) / dx
-    x_b = (SPOT_X + SPOT_HALF_LENGTH - car.x) / dx
-    y_a = (SPOT_Y - SPOT_HALF_WIDTH - car.y) / dy
-    y_b = (SPOT_Y + SPOT_HALF_WIDTH - car.y) / dy
+    lot = car.lot
+    x_a = (lot.spot_x - SPOT_HALF_LENGTH - car.x) / dx
+    x_b = (lot.spot_x + SPOT_HALF_LENGTH - car.x) / dx
+    y_a = (lot.spot_y - SPOT_HALF_WIDTH - car.y) / dy
+    y_b = (lot.spot_y + SPOT_HALF_WIDTH - car.y) / dy
 
     # The part of the car between both pairs of lines.
     start = max(min(x_a, x_b), min(y_a, y_b), -1)
@@ -139,17 +166,17 @@ def inside_lines(car):
 
 
 def distance_to_spot(car):
-    return math.hypot(car.x - SPOT_X, car.y - SPOT_Y)
+    return math.hypot(car.x - car.lot.spot_x, car.y - car.lot.spot_y)
 
 
 def senses(car):
     """The 12 numbers Spinny's brain sees."""
     cos = math.cos(car.angle)
     sin = math.sin(car.angle)
-    to_spot_x = SPOT_X - car.x
-    to_spot_y = SPOT_Y - car.y
+    to_spot_x = car.lot.spot_x - car.x
+    to_spot_y = car.lot.spot_y - car.y
 
-    numbers = [ray_distance(car.x, car.y, car.angle + a) / RAY_REACH for a in RAY_ANGLES]
+    numbers = [ray_distance(car.lot, car.x, car.y, car.angle + a) / RAY_REACH for a in RAY_ANGLES]
     numbers.append((to_spot_x * cos + to_spot_y * sin) / 10)  # spot ahead of the car
     numbers.append((to_spot_y * cos - to_spot_x * sin) / 10)  # spot to the side of the car
     numbers.append(sin)
@@ -212,8 +239,12 @@ def drive(weights, car, rewards):
 
 
 def new_start(random, settings):
-    """A fresh practice start. The lot never changes, so a start is just a car."""
-    return new_car(random)
+    """A fresh practice start in a new lot: the lot first, then the car.
+
+    Practising in one lot only, Spinny learns that lot by heart (decision 007).
+    """
+    lot = new_lot(random)
+    return new_car(random, lot)
 
 
 def play(weights, start, settings):
@@ -224,9 +255,6 @@ def play(weights, start, settings):
 
 
 def exam_starts(settings):
-    """The Test's starts, the same for every player.
-
-    For now they are new starts on the same lot. Moving the cones and the bay for the Test is a later piece.
-    """
+    """The Test's starts, the same for every player: each in a lot of its own, made from a seed practice never uses."""
     random = make_random(EXAM_SEED)
-    return [new_car(random) for _ in range(EXAM_STARTS)]
+    return [new_start(random, settings) for _ in range(EXAM_STARTS)]

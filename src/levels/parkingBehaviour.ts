@@ -4,6 +4,7 @@ import {
   isParked,
   LAYER_SIZES,
   newCar,
+  newLot,
   senses,
   step,
   STEPS_PER_ATTEMPT,
@@ -22,7 +23,8 @@ export function parkingBehaviour(weights: Float64Array): string {
   let crashes = 0
   let parks = 0
   for (let seed = 1; seed <= DRIVES; seed++) {
-    const car = newCar(makeRandom(seed))
+    const random = makeRandom(seed)
+    const car = newCar(random, newLot(random)) // a practice lot, as in worlds/parking.ts
     for (let tick = 0; tick < STEPS_PER_ATTEMPT && !car.crashed; tick++) {
       const [steering, gas] = forward(weights, LAYER_SIZES, senses(car))
       step(car, steering, gas)

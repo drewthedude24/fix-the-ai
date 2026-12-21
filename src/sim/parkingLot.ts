@@ -9,17 +9,10 @@ export const LAYER_SIZES = [12, 16, 16, 2]
 
 export const LOT_WIDTH = 30
 export const LOT_HEIGHT = 16
-export const SPOT_X = 25 // centre of the parking spot
-export const SPOT_Y = 8
 export const SPOT_HALF_LENGTH = 3 // the spot's lines run along x
 export const SPOT_HALF_WIDTH = 0.6
-
-export const PARKED_CAR = [22.6, 3.3, 27.4, 5.7] // the blue car: left, top, right, bottom
-export const CONES = [
-  [15, 7.3],
-  [15, 8.7],
-] // centre of each cone
 export const CONE_RADIUS = 0.5
+export const MAX_SHIFT = 2.5 // how far a new lot moves the spot, the blue car and the cones up or down
 
 export const RAY_ANGLES = [-1.57, -0.79, -0.35, 0, 0.35, 0.79, 1.57] // relative to where the car points
 export const RAY_REACH = 8
@@ -33,6 +26,41 @@ export const TIME_STEP = 0.1
 export const EXAM_SEED = 2026 // every player's Test uses the same starts
 export const EXAM_STARTS = 5
 
+/** Where things are in one lot. Spinny always starts on the left side. */
+export interface Lot {
+  spotX: number // centre of the parking spot
+  spotY: number
+  parkedCar: number[] // the blue car: left, top, right, bottom
+  cones: number[][] // centre of each cone
+}
+
+export const STANDARD_LOT: Lot = {
+  spotX: 25,
+  spotY: 8,
+  parkedCar: [22.6, 3.3, 27.4, 5.7],
+  cones: [
+    [15, 7.3],
+    [15, 8.7],
+  ],
+}
+
+/**
+ * The standard lot with the spot, the blue car and the cones all moved up or down together.
+ *
+ * Moving them together keeps the way into the spot clear and nothing overlapping.
+ * Each moves the same amount, up to MAX_SHIFT either way, so everything stays inside the lot.
+ */
+export function newLot(random: () => number): Lot {
+  const shift = (random() * 2 - 1) * MAX_SHIFT
+  const [left, top, right, bottom] = STANDARD_LOT.parkedCar
+  return {
+    spotX: STANDARD_LOT.spotX,
+    spotY: STANDARD_LOT.spotY + shift,
+    parkedCar: [left, top + shift, right, bottom + shift],
+    cones: STANDARD_LOT.cones.map(([x, y]) => [x, y + shift]),
+  }
+}
+
 export interface Car {
   x: number
   y: number
@@ -40,14 +68,15 @@ export interface Car {
   speed: number
   turned: number // total turning so far, ignoring direction
   crashed: boolean
+  lot: Lot // the lot this car drives in
 }
 
 /** A car at a random start on the left side of the lot, stopped. */
-export function newCar(random: () => number): Car {
+export function newCar(random: () => number, lot: Lot = STANDARD_LOT): Car {
   const x = 3 + random() * 6
   const y = 4 + random() * 8
   const angle = (random() - 0.5) * 1.6
-  return { x, y, angle, speed: 0, turned: 0, crashed: false }
+  return { x, y, angle, speed: 0, turned: 0, crashed: false, lot }
 }
 
 /**
@@ -55,7 +84,12 @@ export function newCar(random: () => number): Car {
  *
  * Never more than RAY_REACH.
  */
-export function rayDistance(x: number, y: number, angle: number): number {
+export function rayDistance(
+  lot: Lot,
+  x: number,
+  y: number,
+  angle: number,
+): number {
   // Direction of the ray. A tiny number instead of 0 avoids dividing by zero.
   const dx = Math.cos(angle) || 1e-9
   const dy = Math.sin(angle) || 1e-9
@@ -67,7 +101,7 @@ export function rayDistance(x: number, y: number, angle: number): number {
   nearest = Math.min(nearest, toXWall, toYWall)
 
   // Parked car: a box. Find when the ray is inside the box's x range and y range.
-  const [left, top, right, bottom] = PARKED_CAR
+  const [left, top, right, bottom] = lot.parkedCar
   const xA = (left - x) / dx
   const xB = (right - x) / dx
   const yA = (top - y) / dy
@@ -79,7 +113,7 @@ export function rayDistance(x: number, y: number, angle: number): number {
   }
 
   // Cones: circles. Solve for where the ray first touches each circle.
-  for (const [coneX, coneY] of CONES) {
+  for (const [coneX, coneY] of lot.cones) {
     const toConeX = coneX - x
     const toConeY = coneY - y
     const along = toConeX * dx + toConeY * dy // how far along the ray the cone's centre is
@@ -109,14 +143,14 @@ export function hasCrashed(car: Car): boolean {
     }
 
     // Parked car: the closest point of its box to this circle's centre.
-    const [left, top, right, bottom] = PARKED_CAR
+    const [left, top, right, bottom] = car.lot.parkedCar
     const gapX = Math.max(left, Math.min(x, right)) - x
     const gapY = Math.max(top, Math.min(y, bottom)) - y
     if (gapX ** 2 + gapY ** 2 < BODY_RADIUS ** 2) {
       return true
     }
 
-    for (const [coneX, coneY] of CONES) {
+    for (const [coneX, coneY] of car.lot.cones) {
       if (
         (coneX - x) ** 2 + (coneY - y) ** 2 <
         (BODY_RADIUS + CONE_RADIUS) ** 2
@@ -138,10 +172,11 @@ export function insideLines(car: Car): number {
   const dy = Math.sin(car.angle) * CAR_LENGTH || 1e-9
 
   // Position along the segment (-1 to 1 is the car) where it crosses each pair of lines.
-  const xA = (SPOT_X - SPOT_HALF_LENGTH - car.x) / dx
-  const xB = (SPOT_X + SPOT_HALF_LENGTH - car.x) / dx
-  const yA = (SPOT_Y - SPOT_HALF_WIDTH - car.y) / dy
-  const yB = (SPOT_Y + SPOT_HALF_WIDTH - car.y) / dy
+  const lot = car.lot
+  const xA = (lot.spotX - SPOT_HALF_LENGTH - car.x) / dx
+  const xB = (lot.spotX + SPOT_HALF_LENGTH - car.x) / dx
+  const yA = (lot.spotY - SPOT_HALF_WIDTH - car.y) / dy
+  const yB = (lot.spotY + SPOT_HALF_WIDTH - car.y) / dy
 
   // The part of the car between both pairs of lines.
   const start = Math.max(Math.min(xA, xB), Math.min(yA, yB), -1)
@@ -150,18 +185,18 @@ export function insideLines(car: Car): number {
 }
 
 export function distanceToSpot(car: Car): number {
-  return Math.hypot(car.x - SPOT_X, car.y - SPOT_Y)
+  return Math.hypot(car.x - car.lot.spotX, car.y - car.lot.spotY)
 }
 
 /** The 12 numbers Spinny's brain sees. */
 export function senses(car: Car): number[] {
   const cos = Math.cos(car.angle)
   const sin = Math.sin(car.angle)
-  const toSpotX = SPOT_X - car.x
-  const toSpotY = SPOT_Y - car.y
+  const toSpotX = car.lot.spotX - car.x
+  const toSpotY = car.lot.spotY - car.y
 
   const numbers = RAY_ANGLES.map(
-    (a) => rayDistance(car.x, car.y, car.angle + a) / RAY_REACH,
+    (a) => rayDistance(car.lot, car.x, car.y, car.angle + a) / RAY_REACH,
   )
   numbers.push((toSpotX * cos + toSpotY * sin) / 10) // spot ahead of the car
   numbers.push((toSpotY * cos - toSpotX * sin) / 10) // spot to the side of the car
