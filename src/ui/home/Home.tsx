@@ -21,7 +21,7 @@ export default function Home() {
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>Choose a broken AI</h1>
-        <span>
+        <span className={styles.count}>
           {fixed} of {LEVELS.length} fixed
         </span>
       </header>
@@ -31,15 +31,31 @@ export default function Home() {
           <a
             key={level.id}
             href={`#/level/${level.id}`}
-            className={styles.card}
+            className={`${styles.card} ${stars[i] > 0 ? styles.done : ''}`}
           >
-            <LevelArt id={level.id} />
-            <div>
+            <div className={styles.picture}>
+              <LevelArt id={level.id} />
+            </div>
+            <div className={styles.words}>
               <p className={styles.name}>{level.name}</p>
               <p>{level.tagline}</p>
               {stars[i] > 0 ? (
                 <p className={styles.fixed}>
-                  {'★'.repeat(stars[i])} Fixed: {level.concept.toLowerCase()}
+                  <span
+                    className={styles.stars}
+                    role="img"
+                    aria-label={`${stars[i]} of 3 stars`}
+                  >
+                    {[1, 2, 3].map((n) => (
+                      <span
+                        key={n}
+                        className={n <= stars[i] ? styles.earned : ''}
+                      >
+                        ★
+                      </span>
+                    ))}
+                  </span>
+                  Fixed: {level.concept.toLowerCase()}
                 </p>
               ) : (
                 <p className={styles.status}>Clue: {level.clue}</p>
@@ -49,8 +65,10 @@ export default function Home() {
         ))}
         {COMING_SOON.map((level) => (
           <div key={level.id} className={`${styles.card} ${styles.soon}`}>
-            <LevelArt id={level.id} />
-            <div>
+            <div className={styles.picture}>
+              <LevelArt id={level.id} />
+            </div>
+            <div className={styles.words}>
               <p className={styles.name}>{level.name}</p>
               <p>{level.tagline}</p>
               <p className={styles.status}>Coming soon</p>
