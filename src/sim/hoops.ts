@@ -1,11 +1,11 @@
 import { forward } from '../ml/network'
 
 /**
- * The gym Airball shoots in.
+ * The gym Brick shoots in.
  *
  * Plain numbers only, so this ports from Python number for number.
  * The gym is seen from the side, in metres. x runs left to right, y runs up from the floor.
- * Airball stands on the left and shoots at the hoop on the right.
+ * Brick stands on the left and shoots at the hoop on the right.
  */
 
 export const LAYER_SIZES = [1, 8, 2]
@@ -17,7 +17,7 @@ export const BALL_RADIUS = 0.12
 export const BOARD_X = HOOP_X + 0.38 // front face of the backboard
 export const BOARD_BOTTOM = HOOP_Y - 0.15
 export const BOARD_TOP = HOOP_Y + 0.9
-export const HAND_HEIGHT = 1.6 // where Airball lets go of the ball
+export const HAND_HEIGHT = 1.6 // where Brick lets go of the ball
 const BOUNCE = 0.6 // share of speed kept after hitting the rim or the board
 
 export const NEAREST = 1.5 // practice spots run from this far from the hoop...

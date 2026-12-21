@@ -11,7 +11,7 @@ import {
 } from '../../sim/hoops'
 import type { World } from '../types'
 
-/** Airball's gym. Mirrors new_start, play and exam_starts in reference/hoops.py. */
+/** Brick's gym. Mirrors new_start, play and exam_starts in reference/hoops.py. */
 export const world: World<Spot> = {
   layerSizes: LAYER_SIZES,
   // A fresh practice start: a spot on the floor.
