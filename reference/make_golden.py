@@ -4,13 +4,12 @@ Run `python3 reference/make_golden.py` after changing the Python. test_golden.py
 fails if the JSON files in reference/golden are out of date.
 """
 
-import json
 import math
-from pathlib import Path
 
 import numpy as np
 
 import curve
+import parking_lot
 from es import new_adam, practice_round
 from network import forward, weight_count
 from parking_lot import (
@@ -28,9 +27,8 @@ from rng import make_random, normal
 from sgd import loss_and_gradient, training_step
 from sorter import exam, new_picture, practice_pile
 from sorter import train as train_sorter
+from golden_files import GOLDEN_DIR, write_json
 from trainer import train
-
-GOLDEN_DIR = Path(__file__).parent / "golden"
 SEEDS = [1, 42, 4294967295]
 
 FIXED_CARS = [(25, 8, 0, 0), (25, 8, math.pi / 2, 0), (15, 7.5, 0, 1), (8, 8, 0.3, 2)]
@@ -196,11 +194,10 @@ def build_es():
 def trainer_case(case):
     reports = []
 
-    def save_report(round_number, weights, results):
-        score, parked, _, _ = results
+    def save_report(round_number, weights, score, parked):
         reports.append({"round": round_number, "score": float(score), "parked": float(parked)})
 
-    weights = train(case["rewards"], case["seed"], TRAINER_ROUNDS, save_report)
+    weights = train(parking_lot, case["rewards"], case["seed"], TRAINER_ROUNDS, save_report)
     return {
         "rewards": case["rewards"],
         "seed": case["seed"],
@@ -336,12 +333,6 @@ def build_sorter():
         "exam": {"pictures": exam_pictures, "isCat": exam_is_cat},
         "trainer": [sorter_case(case) for case in SORTER_CASES],
     }
-
-
-def write_json(path, data):
-    with open(path, "w") as file:
-        json.dump(data, file)
-        file.write("\n")
 
 
 def main():

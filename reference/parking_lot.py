@@ -5,9 +5,10 @@ The lot is flat, seen from above. x runs left to right and y runs top to bottom.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from network import forward
+from rng import make_random
 
 LAYER_SIZES = [12, 16, 16, 2]
 
@@ -30,6 +31,9 @@ CAR_LENGTH = 2.4  # used to measure how much of the car is inside the lines
 
 STEPS_PER_ATTEMPT = 150
 TIME_STEP = 0.1
+
+EXAM_SEED = 2026  # every player's Test uses the same starts
+EXAM_STARTS = 5
 
 
 @dataclass
@@ -202,3 +206,27 @@ def drive(weights, car, rewards):
         if car.crashed:
             break
     return score
+
+
+# What the shared trainer (trainer.py) needs from a world.
+
+
+def new_start(random, settings):
+    """A fresh practice start. The lot never changes, so a start is just a car."""
+    return new_car(random)
+
+
+def play(weights, start, settings):
+    """One attempt from a copy of start. Returns the score and whether Spinny parked."""
+    car = replace(start)
+    score = drive(weights, car, settings)
+    return score, is_parked(car)
+
+
+def exam_starts(settings):
+    """The Test's starts, the same for every player.
+
+    For now they are new starts on the same lot. Moving the cones and the bay for the Test is a later piece.
+    """
+    random = make_random(EXAM_SEED)
+    return [new_car(random) for _ in range(EXAM_STARTS)]
