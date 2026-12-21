@@ -14,12 +14,15 @@ from es import new_adam, practice_round
 from network import forward, weight_count
 from parking_lot import (
     LAYER_SIZES,
+    STANDARD_LOT,
     Car,
     drive,
+    exam_starts,
     has_crashed,
     inside_lines,
     is_parked,
     new_car,
+    new_lot,
     ray_distance,
     senses,
 )
@@ -40,6 +43,7 @@ TRAINER_CASES = [
     {"rewards": {"moving": 0, "closer": 10, "inside": 10, "crashing": -10}, "seed": 2},
 ]
 TRAINER_ROUNDS = 5
+MOVED_LOT = new_lot(make_random(13))  # a lot with everything moved, for the cases below
 
 
 def build_rng():
@@ -84,6 +88,15 @@ def build_network():
     return {"cases": [add_outputs(case) for case in cases]}
 
 
+def lot_json(lot):
+    return {
+        "spotX": float(lot.spot_x),
+        "spotY": float(lot.spot_y),
+        "parkedCar": [float(n) for n in lot.parked_car],
+        "cones": [[float(x), float(y)] for x, y in lot.cones],
+    }
+
+
 def new_car_case(seed):
     car = new_car(make_random(seed))
     return {"seed": seed, "x": float(car.x), "y": float(car.y), "angle": float(car.angle)}
@@ -93,25 +106,38 @@ def build_new_cars():
     return [new_car_case(seed) for seed in range(1, 6)]
 
 
+def build_new_lots():
+    return [{"seed": seed, "lot": lot_json(new_lot(make_random(seed)))} for seed in range(1, 6)]
+
+
+def build_exam_starts():
+    return [
+        {"x": float(car.x), "y": float(car.y), "angle": float(car.angle), "lot": lot_json(car.lot)}
+        for car in exam_starts({})
+    ]
+
+
 def build_rays():
     r = make_random(11)
     cases = []
-    for _ in range(20):
+    for i in range(30):
+        lot = STANDARD_LOT if i < 20 else MOVED_LOT
         x = 1.5 + r() * 27
         y = 1.5 + r() * 13
         angle = r() * 2 * math.pi - math.pi
-        distance = float(ray_distance(x, y, angle))
-        cases.append({"x": x, "y": y, "angle": angle, "distance": distance})
+        distance = float(ray_distance(lot, x, y, angle))
+        cases.append({"x": x, "y": y, "angle": angle, "lot": lot_json(lot), "distance": distance})
     return cases
 
 
-def car_case(x, y, angle, speed):
-    car = Car(x, y, angle, speed)
+def car_case(x, y, angle, speed, lot=STANDARD_LOT):
+    car = Car(x, y, angle, speed, lot=lot)
     return {
         "x": float(x),
         "y": float(y),
         "angle": float(angle),
         "speed": float(speed),
+        "lot": lot_json(lot),
         "crashed": bool(has_crashed(car)),
         "inside": float(inside_lines(car)),
         "senses": [float(n) for n in senses(car)],
@@ -128,6 +154,15 @@ def build_cars():
         angle = r() * 2 * math.pi - math.pi
         speed = r() * 2 - 1
         cases.append(car_case(x, y, angle, speed))
+    # The moved lot: in its spot straight and sideways, then anywhere.
+    cases.append(car_case(MOVED_LOT.spot_x, MOVED_LOT.spot_y, 0, 0, MOVED_LOT))
+    cases.append(car_case(MOVED_LOT.spot_x, MOVED_LOT.spot_y, math.pi / 2, 0, MOVED_LOT))
+    for _ in range(8):
+        x = 2 + r() * 26
+        y = 2 + r() * 12
+        angle = r() * 2 * math.pi - math.pi
+        speed = r() * 2 - 1
+        cases.append(car_case(x, y, angle, speed, MOVED_LOT))
     return cases
 
 
@@ -135,8 +170,9 @@ def drive_case(i):
     rewards = DRIVE_REWARDS[i % 2]
     r = make_random(20 + i)
     weights = [normal(r) * 0.5 for _ in range(weight_count(LAYER_SIZES))]
-    car = new_car(make_random(30 + i))
-    start = {"x": float(car.x), "y": float(car.y), "angle": float(car.angle)}
+    lot = STANDARD_LOT if i < 6 else MOVED_LOT
+    car = new_car(make_random(30 + i), lot)
+    start = {"x": float(car.x), "y": float(car.y), "angle": float(car.angle), "lot": lot_json(lot)}
     score = drive(np.array(weights), car, rewards)
     end = {
         "x": float(car.x),
@@ -157,12 +193,14 @@ def drive_case(i):
 
 
 def build_drives():
-    return [drive_case(i) for i in range(6)]
+    return [drive_case(i) for i in range(8)]
 
 
 def build_parking_lot():
     return {
         "new_cars": build_new_cars(),
+        "new_lots": build_new_lots(),
+        "exam_starts": build_exam_starts(),
         "rays": build_rays(),
         "cars": build_cars(),
         "drives": build_drives(),
