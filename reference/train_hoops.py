@@ -1,6 +1,6 @@
-"""Watch Airball learn to shoot, then take the Test.
+"""Watch Brick learn to shoot, then take the Test.
 
-Example: python3 reference/train_hoops.py --score 10 --close 7 --seed 1
+Example: python3 reference/train_hoops.py --score 10 --close 7 --airball -1 --seed 1
 """
 
 import argparse
@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--score", type=float, default=10)
     parser.add_argument("--close", type=float, default=0)
-    parser.add_argument("--airball", type=float, default=0)
+    parser.add_argument("--airball", type=float, default=-10)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--rounds", type=int, default=200)
     args = parser.parse_args()
