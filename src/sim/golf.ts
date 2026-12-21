@@ -131,16 +131,14 @@ export function senses(hole: Hole, ball: Ball): number[] {
   ]
 }
 
-/** One stroke. aim and power run from -1 to 1. Returns what happened, by name. */
-export function shoot(
+/** Where a shot lands. aim and power run from -1 to 1. */
+export function landing(
   hole: Hole,
   ball: Ball,
   aim: number,
   power: number,
   random: () => number,
-): Events {
-  const distanceBefore = distanceToHole(hole, ball)
-
+): [number, number] {
   // Where Chip means to hit it: power picks the length, aim turns it away from the hole.
   let length =
     SHORTEST_SHOT + ((power + 1) / 2) * (LONGEST_SHOT - SHORTEST_SHOT)
@@ -154,7 +152,7 @@ export function shoot(
   length *= 1 + (random() * 2 - 1) * DISTANCE_WOBBLE
   angle += (random() * 2 - 1) * AIM_WOBBLE
 
-  // Where it lands, kept on the course.
+  // Kept on the course.
   const x = Math.min(
     COURSE_WIDTH - 0.5,
     Math.max(0.5, ball.x + length * Math.cos(angle)),
@@ -163,6 +161,12 @@ export function shoot(
     COURSE_HEIGHT - 0.5,
     Math.max(0.5, ball.y + length * Math.sin(angle)),
   )
+  return [x, y]
+}
+
+/** The stroke is over and the ball came down at (x, y). Returns what happened, by name. */
+export function land(hole: Hole, ball: Ball, x: number, y: number): Events {
+  const distanceBefore = distanceToHole(hole, ball)
   ball.strokes += 1
 
   // In the water: the ball comes back to where it was.
@@ -180,6 +184,18 @@ export function shoot(
     stroke: 1,
     water: 0,
   }
+}
+
+/** One stroke: where it lands, then what happens there. */
+export function shoot(
+  hole: Hole,
+  ball: Ball,
+  aim: number,
+  power: number,
+  random: () => number,
+): Events {
+  const [x, y] = landing(hole, ball, aim, power, random)
+  return land(hole, ball, x, y)
 }
 
 /** The ball on the hole's tee, before the first stroke. */

@@ -115,10 +115,8 @@ def senses(hole, ball):
     ]
 
 
-def shoot(hole, ball, aim, power, random):
-    """One stroke. aim and power run from -1 to 1. Returns what happened, by name."""
-    distance_before = distance_to_hole(hole, ball)
-
+def landing(hole, ball, aim, power, random):
+    """Where a shot lands. aim and power run from -1 to 1."""
     # Where Chip means to hit it: power picks the length, aim turns it away from the hole.
     length = SHORTEST_SHOT + (power + 1) / 2 * (LONGEST_SHOT - SHORTEST_SHOT)
     if inside(ball.x, ball.y, hole.bunker):
@@ -129,9 +127,15 @@ def shoot(hole, ball, aim, power, random):
     length *= 1 + (random() * 2 - 1) * DISTANCE_WOBBLE
     angle += (random() * 2 - 1) * AIM_WOBBLE
 
-    # Where it lands, kept on the course.
+    # Kept on the course.
     x = min(COURSE_WIDTH - 0.5, max(0.5, ball.x + length * math.cos(angle)))
     y = min(COURSE_HEIGHT - 0.5, max(0.5, ball.y + length * math.sin(angle)))
+    return x, y
+
+
+def land(hole, ball, x, y):
+    """The stroke is over and the ball came down at (x, y). Returns what happened, by name."""
+    distance_before = distance_to_hole(hole, ball)
     ball.strokes += 1
 
     # In the water: the ball comes back to where it was.
@@ -148,6 +152,12 @@ def shoot(hole, ball, aim, power, random):
         "stroke": 1,
         "water": 0,
     }
+
+
+def shoot(hole, ball, aim, power, random):
+    """One stroke: where it lands, then what happens there."""
+    x, y = landing(hole, ball, aim, power, random)
+    return land(hole, ball, x, y)
 
 
 def play_hole(weights, hole, ball, rewards):

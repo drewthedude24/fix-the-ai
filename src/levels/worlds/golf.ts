@@ -4,27 +4,27 @@ import {
   type Ball,
   EXAM_HOLES,
   EXAM_SEED,
-  type Events,
   type Hole,
   isOver,
+  land,
+  landing,
   LAYER_SIZES,
   madePar,
   newHole,
   senses,
-  shoot,
   teeUp,
 } from '../../sim/golf'
 import type { World } from '../types'
 
-/** Chip's next stroke: his brain picks the aim and power from what he senses. */
-export function nextStroke(
+/** Where Chip's next shot lands: his brain picks the aim and power from what he senses. */
+export function nextLanding(
   weights: Float64Array,
   hole: Hole,
   ball: Ball,
   random: () => number,
-): Events {
+): [number, number] {
   const [aim, power] = forward(weights, LAYER_SIZES, senses(hole, ball))
-  return shoot(hole, ball, aim, power, random)
+  return landing(hole, ball, aim, power, random)
 }
 
 /**
@@ -41,7 +41,8 @@ export function playHole(
   const random = makeRandom(hole.seed)
   let score = 0
   while (!isOver(ball)) {
-    const events = nextStroke(weights, hole, ball, random)
+    const [x, y] = nextLanding(weights, hole, ball, random)
+    const events = land(hole, ball, x, y)
     for (const [name, amount] of Object.entries(events)) {
       score += rewards[name] * amount
     }
