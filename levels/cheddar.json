@@ -1,0 +1,46 @@
+{
+  "id": "cheddar",
+  "order": 3,
+  "name": "Cheddar",
+  "world": "kitchen",
+  "tagline": "Should find the cheese. Runs to one corner instead.",
+  "clue": "look at where he practises",
+  "goal": "Teach Cheddar to find the cheese wherever it is.",
+  "settings": {
+    "spots": 1,
+    "found": 10
+  },
+  "controls": [
+    {
+      "name": "spots",
+      "label": "Cheese spots in practice",
+      "hint": "how many of the 8 marked spots the cheese can be at while he practises",
+      "min": 1,
+      "max": 8,
+      "step": 1
+    },
+    {
+      "name": "found",
+      "label": "Finding the cheese",
+      "hint": "points for reaching the cheese, and a few for getting close",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "signed": true
+    }
+  ],
+  "controlsTitle": "How Cheddar practises",
+  "successWord": "Found",
+  "concept": "Overfitting",
+  "learn": "overfitting",
+  "lines": {
+    "broken": "The cheese lives in the far corner. I know the way by heart!",
+    "memorised": "I know where the cheese lives. I learned the way by heart!",
+    "finding": "I just follow my nose now. Put the cheese anywhere!",
+    "still": "I'm staying right here by my hole.",
+    "bumping": "Ow! I keep running into the furniture.",
+    "lost": "I'm running around, but I keep missing the cheese.",
+    "failedTest": "But... the cheese is always where I practised. Always!",
+    "fixed": "Sniff, sniff, found it! I follow my nose now, not my memory."
+  }
+}
