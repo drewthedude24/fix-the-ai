@@ -1,0 +1,7 @@
+.canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 30 / 16; /* FLOOR_WIDTH / FLOOR_HEIGHT */
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}

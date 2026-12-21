@@ -1,0 +1,67 @@
+{
+  "id": "chip",
+  "order": 2,
+  "name": "Chip",
+  "world": "golf",
+  "tagline": "Should make par. Taps forever instead.",
+  "clue": "what does one tiny tap earn, and what does it cost?",
+  "goal": "Teach Chip to finish the hole in 3 strokes.",
+  "settings": {
+    "closer": 10,
+    "hole": 0,
+    "stroke": 0,
+    "water": -10
+  },
+  "controls": [
+    {
+      "name": "closer",
+      "label": "Shot ends closer",
+      "hint": "any shot that stops nearer the hole, however tiny",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "signed": true
+    },
+    {
+      "name": "hole",
+      "label": "In the hole",
+      "hint": "the ball drops in the cup",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "signed": true
+    },
+    {
+      "name": "stroke",
+      "label": "Each stroke",
+      "hint": "points taken away for every swing",
+      "min": -10,
+      "max": 0,
+      "step": 1,
+      "signed": true
+    },
+    {
+      "name": "water",
+      "label": "In the water",
+      "hint": "points taken away when the ball splashes into the pond",
+      "min": -10,
+      "max": 0,
+      "step": 1,
+      "signed": true
+    }
+  ],
+  "controlsTitle": "What Chip gets points for",
+  "successWord": "Made par",
+  "concept": "Reward farming",
+  "learn": "reward-farming",
+  "lines": {
+    "broken": "Tap! Point. Tap! Point. Why would I ever hit it far?",
+    "tapping": "Tap! Tap! Tap! Teeny shots, over and over. Finishing can wait.",
+    "wandering": "Whack! I hit it all over the place, but I hardly ever finish a hole.",
+    "splashing": "Splash! Splash! The pond keeps eating my ball.",
+    "slow": "I finish my holes now, just not in 3. Who's counting strokes?",
+    "par": "Drive, chip, putt. I make par on most holes now. Go on, test me!",
+    "failedTest": "Those holes were new to me, and I took too many strokes.",
+    "fixed": "Drive, chip, putt. Par! Turns out finishing is the fun part."
+  }
+}
