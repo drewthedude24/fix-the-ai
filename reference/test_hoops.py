@@ -1,7 +1,11 @@
+import json
+
 import numpy as np
 
 import hoops
+from golden_files import same
 from hoops import FARTHEST, HOOP_X, HOOP_Y, NEAREST, SHOTS, Spot, amounts, new_spot, play, shoot
+from make_golden_hoops import GOLDEN_DIR, build_hoops
 from network import weight_count
 from rng import make_random
 
@@ -58,3 +62,11 @@ def test_play_adds_up_each_shots_amounts_times_the_settings():
 
 def test_exam_spots_are_the_same_every_time():
     assert hoops.exam_starts(FIX) == hoops.exam_starts(FIX)
+
+
+# If this fails, run `python3 reference/make_golden_hoops.py` and commit the JSON.
+
+
+def test_hoops_golden_file_is_up_to_date():
+    with open(GOLDEN_DIR / "hoops.json") as file:
+        assert same(json.load(file), build_hoops())
