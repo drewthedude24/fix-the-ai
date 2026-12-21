@@ -78,6 +78,14 @@ def test_finding_pays_more_than_not_finding():
 
 
 # If this fails, run `python3 reference/make_golden_kitchen.py` and commit the JSON.
+#
+# Whole runs ("plays" and "training") are left out. One bump into a table leg turns a
+# last-digit rounding difference between computers into a different path, so those
+# numbers only repeat exactly on the computer that made the file. The TypeScript test
+# still checks them against the saved file.
 def test_kitchen_golden_file_is_up_to_date():
     with open(GOLDEN_DIR / "kitchen.json") as file:
-        assert same(json.load(file), build_kitchen())
+        saved = json.load(file)
+    fresh = build_kitchen()
+    for part in ["starts", "whiskers", "senses", "exam"]:
+        assert same(saved[part], fresh[part]), part
