@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { world } from '../../../../levels/worlds/hoops'
-import { makeRandom } from '../../../../ml/rng'
+import { world } from '../../levels/worlds/hoops'
+import { makeRandom } from '../../ml/rng'
 import {
   BALL_RADIUS,
   BOARD_BOTTOM,
@@ -15,8 +15,8 @@ import {
   type Shot,
   shootAttempt,
   type Spot,
-} from '../../../../sim/hoops'
-import type { ViewProps } from '../../views'
+} from '../../sim/hoops'
+import type { ViewProps } from './views'
 import styles from './Gym.module.css'
 
 // The picture, in metres: the gym from x = 0 to WIDTH, from TOP above the floor to FLOOR_DEPTH below it.
@@ -41,13 +41,29 @@ const EYES = '#7fe0d0'
 /** Screen height for a height above the floor, both in metres. */
 const Y = (y: number) => TOP - y
 
-type Mood = 'aim' | 'watch' | 'made' | 'missed'
+/** How Brick looks: getting ready, watching the ball, or reacting to how it ended. */
+type Mood = 'aim' | 'watch' | 'made' | 'brick' | 'airball'
 
-/** What a missed or made shot is called, from what the ball did. */
+/** A penalty this big makes him nervous: sweat, shifty eyes, a shaky hand. */
+const NERVOUS_AT = -5
+
+/** How one shot ended: in, off the rim or board without going in, or touching nothing at all. */
+function ending(shot: Shot): 'made' | 'brick' | 'airball' {
+  if (shot.made) return 'made'
+  return shot.touched ? 'brick' : 'airball'
+}
+
+/** The word that pops up where a shot came down. */
 function verdict(shot: Shot): string {
   if (shot.made) return shot.touched ? 'In!' : 'Swish!'
-  if (shot.touched) return 'Clank!'
-  return shot.miss < 0 ? 'Short!' : 'Long!'
+  return shot.touched ? 'Clank!' : 'Airball!'
+}
+
+/** The colour of a shot's arc: green for a basket, red for a brick, pale for an airball. */
+const ARC_COLOUR = {
+  made: '93 202 165',
+  brick: '232 112 95',
+  airball: '232 244 239',
 }
 
 /** The ball's path to show: a basket keeps falling through the net to the floor. */
@@ -350,20 +366,28 @@ function drawScoreboard(
   }
 }
 
-/** Airball, a small cream robot in a red number 0 jersey, standing with his feet at x. */
-function drawAirball(
+/**
+ * Brick, a small cream robot in a red number 0 jersey, standing with his feet at x.
+ * When `nervous`, a big penalty hangs over him: he sweats, his eyes dart and his hands shake.
+ */
+function drawBrick(
   ctx: CanvasRenderingContext2D,
   x: number,
   mood: Mood,
   look: number[],
   now: number,
   holding: boolean,
+  nervous: boolean,
 ) {
   const hop =
     mood === 'made' && !CALM ? Math.abs(Math.sin(now / 120)) * 0.12 : 0
+  // A wince makes him flinch back from the clang. Nerves make him tremble while he aims.
+  const flinch = mood === 'brick' ? -0.05 : 0
+  const shake =
+    nervous && mood === 'aim' && !CALM ? Math.sin(now / 28) * 0.012 : 0
   const handX = x + 0.18 // the shooting hand is where the ball is let go
   ctx.save()
-  ctx.translate(0, -hop)
+  ctx.translate(flinch + shake, -hop)
 
   ctx.fillStyle = 'rgb(92 58 23 / 30%)'
   ctx.beginPath()
@@ -403,6 +427,11 @@ function drawAirball(
       [x - 0.42, 1.55],
       [x + 0.42, 1.55],
     ]
+  else if (mood === 'brick')
+    hands = [
+      [x - 0.3, 1.2],
+      [x + 0.3, 1.2],
+    ] // hands up by his face at the clang
   else
     hands = [
       [x - 0.58, 0.98],
@@ -418,9 +447,9 @@ function drawAirball(
   ] as const) {
     // A bent elbow, pushed outwards, makes the shrug read as a shrug.
     const elbowX =
-      (shoulder[0] + hand[0]) / 2 + (mood === 'missed' ? out * 0.12 : 0)
+      (shoulder[0] + hand[0]) / 2 + (mood === 'airball' ? out * 0.12 : 0)
     const elbowY =
-      Math.min(shoulder[1], hand[1]) - (mood === 'missed' ? 0.12 : 0)
+      Math.min(shoulder[1], hand[1]) - (mood === 'airball' ? 0.12 : 0)
     ctx.beginPath()
     ctx.moveTo(shoulder[0], Y(shoulder[1]))
     ctx.quadraticCurveTo(elbowX, Y(elbowY), hand[0], Y(hand[1]))
@@ -472,7 +501,12 @@ function drawAirball(
   ctx.fillStyle = EYES
   ctx.lineWidth = 0.028
   const faceY = Y(1.05)
-  const dx = Math.max(-1, Math.min(1, look[0] - x)) * 0.03
+  // Nervous eyes dart from side to side instead of following the ball.
+  const dart = nervous && !CALM ? Math.sign(Math.sin(now / 420)) * 0.6 : 0
+  const dx =
+    (nervous && mood === 'aim'
+      ? dart
+      : Math.max(-1, Math.min(1, look[0] - x))) * 0.03
   const dy = Math.max(-1, Math.min(1, look[1] - 1.05)) * -0.025
   for (const side of [-1, 1]) {
     const eyeX = x + side * 0.09
@@ -480,7 +514,12 @@ function drawAirball(
     if (mood === 'made') {
       ctx.arc(eyeX, faceY + 0.02, 0.04, Math.PI * 1.1, Math.PI * 1.9) // happy ^ ^
       ctx.stroke()
-    } else if (mood === 'missed') {
+    } else if (mood === 'brick') {
+      ctx.moveTo(eyeX - side * 0.04, faceY - 0.04) // squeezed shut > <
+      ctx.lineTo(eyeX + side * 0.03, faceY - 0.01)
+      ctx.lineTo(eyeX - side * 0.04, faceY + 0.02)
+      ctx.stroke()
+    } else if (mood === 'airball') {
       ctx.moveTo(eyeX - 0.04, faceY - 0.01 + side * 0.012) // worried, sloping eyes
       ctx.lineTo(eyeX + 0.04, faceY - 0.01 - side * 0.012)
       ctx.stroke()
@@ -492,7 +531,12 @@ function drawAirball(
   ctx.beginPath()
   if (mood === 'made') {
     ctx.arc(x, faceY + 0.035, 0.05, 0.15 * Math.PI, 0.85 * Math.PI)
-  } else if (mood === 'missed') {
+  } else if (mood === 'brick') {
+    ctx.moveTo(x - 0.06, faceY + 0.07) // gritted teeth
+    for (let i = 1; i <= 6; i++) {
+      ctx.lineTo(x - 0.06 + i * 0.02, faceY + (i % 2 ? 0.05 : 0.08))
+    }
+  } else if (mood === 'airball' || nervous) {
     ctx.moveTo(x - 0.05, faceY + 0.07) // a wobbly line
     ctx.quadraticCurveTo(x - 0.025, faceY + 0.045, x, faceY + 0.07)
     ctx.quadraticCurveTo(x + 0.025, faceY + 0.095, x + 0.05, faceY + 0.07)
@@ -501,19 +545,33 @@ function drawAirball(
     ctx.lineTo(x + 0.03, faceY + 0.065)
   }
   ctx.stroke()
+
+  // Nerves: a drop of sweat rolling down the side of his head.
+  if (nervous && mood !== 'made') {
+    const roll = CALM ? 0.5 : (now / 1400) % 1
+    ctx.fillStyle = '#9fd8f0'
+    ctx.beginPath()
+    const dropX = x + 0.3
+    const dropY = Y(1.25 - roll * 0.25)
+    ctx.moveTo(dropX, dropY - 0.07)
+    ctx.quadraticCurveTo(dropX + 0.05, dropY, dropX, dropY + 0.03)
+    ctx.quadraticCurveTo(dropX - 0.05, dropY, dropX, dropY - 0.07)
+    ctx.fill()
+  }
   ctx.restore()
 
   if (holding) drawBall(ctx, handX, HAND_HEIGHT - hop, 0)
 }
 
-/** A dotted arc. Old ones are fainter, with a small cross where they came down. */
+/** A dotted arc, coloured by how the shot ended. Old ones are fainter. */
 function drawArc(
   ctx: CanvasRenderingContext2D,
   path: number[][],
   upTo: number,
   alpha: number,
+  colour: string,
 ) {
-  ctx.strokeStyle = `rgb(232 244 239 / ${alpha})`
+  ctx.strokeStyle = `rgb(${colour} / ${alpha})`
   ctx.lineWidth = 0.035
   ctx.lineCap = 'round'
   ctx.setLineDash([0.01, 0.13])
@@ -606,7 +664,7 @@ function drawMarks(
   }
 }
 
-/** The tape mark where Airball stands, with how far it is from the hoop. */
+/** The tape mark where Brick stands, with how far it is from the hoop. */
 function drawSpot(ctx: CanvasRenderingContext2D, distance: number) {
   const x = HOOP_X - distance
   ctx.strokeStyle = 'rgb(255 246 224 / 90%)'
@@ -625,7 +683,7 @@ function drawSpot(ctx: CanvasRenderingContext2D, distance: number) {
 }
 
 /**
- * The gym, with Airball shooting the given brain's shots over and over from new spots.
+ * The gym, with Brick shooting the given brain's shots over and over from new spots.
  * With no brain he just stands at a spot holding the ball. A new brain takes over at the next
  * spot, so training never cuts an attempt short. While `testing`, he shoots from each exam spot
  * once instead, and each spot passes if at least MADE_TO_PASS of its shots went in, as `play` judges it.
@@ -656,7 +714,7 @@ export default function Gym({
     let phaseStart = 0
     let tick = 0
     let path: number[][] = []
-    let arcs: number[][][] = [] // the last few finished shots, newest first
+    let arcs: { path: number[][]; colour: string }[] = [] // the last few finished shots, newest first
     let made = 0
     let taken = 0
     let swishAt = -Infinity
@@ -711,7 +769,10 @@ export default function Gym({
             }
           }
         } else if (phase === 'result' && now - phaseStart > RESULT_MS / speed) {
-          arcs = [path, ...arcs].slice(0, OLD_ARCS)
+          arcs = [
+            { path, colour: ARC_COLOUR[ending(shots[shot])] },
+            ...arcs,
+          ].slice(0, OLD_ARCS)
           shot++
           phase = 'aim'
           phaseStart = now
@@ -753,23 +814,32 @@ export default function Gym({
       drawBackboard(ctx)
       drawSpot(ctx, spot.distance)
 
-      arcs.forEach((arc, i) => drawArc(ctx, arc, arc.length, 0.3 - i * 0.09))
+      // Only the last few shots stay, fading fast, so the newest arc is easy to read.
+      arcs.forEach((arc, i) =>
+        drawArc(ctx, arc.path, arc.path.length, 0.32 - i * 0.12, arc.colour),
+      )
       const flying = phase === 'flight' || phase === 'result'
       const current = shots[shot]
-      if (flying) drawArc(ctx, path, tick, 0.75)
+      if (flying) {
+        // The arc in flight stays pale until the shot is over.
+        const colour =
+          phase === 'result' ? ARC_COLOUR[ending(current)] : ARC_COLOUR.airball
+        drawArc(ctx, path, tick, 0.8, colour)
+      }
 
       let mood: Mood = 'aim'
       if (phase === 'flight') mood = 'watch'
-      if (phase === 'result') mood = current?.made ? 'made' : 'missed'
+      if (phase === 'result' && current) mood = ending(current)
       if (!brain) mood = 'aim'
       const ball = flying ? path[Math.floor(tick)] : [HOOP_X, HOOP_Y]
-      drawAirball(
+      drawBrick(
         ctx,
         HOOP_X - spot.distance - 0.18,
         mood,
         ball,
         now,
         (!flying && shots.length > 0) || !brain,
+        latest.current.settings.airball <= NERVOUS_AT,
       )
       if (flying) drawBall(ctx, ball[0], ball[1], tick * 0.08)
       drawRing(ctx, Math.min(1, ((now - swishAt) * speed) / 900))
@@ -799,7 +869,7 @@ export default function Gym({
       ref={canvas}
       className={styles.canvas}
       role="img"
-      aria-label="Airball the robot shooting baskets in a gym, with a scoreboard of shots made"
+      aria-label="Brick the robot shooting baskets in a gym, with a scoreboard of shots made"
     />
   )
 }
