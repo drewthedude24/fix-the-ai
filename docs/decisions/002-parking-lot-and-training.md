@@ -90,3 +90,13 @@ Yes. The same 12 brains were driven in this Python and in the prototype. Scores 
 - Random numbers differ from the prototype, which used the browser's generator, so single runs cannot be compared one to one.
 - The 200 round limit is a choice.
 - These are single brains training alone. In the game six train at once and the best one is kept.
+
+## Update: one trainer for every world, and a Test
+
+The trainer used to be wired to the parking lot. Every new world uses the same evolution strategy, so `train` now takes the world as its first argument. A world gives four things: its brain shape, a way to make a fresh practice start, a way to play one attempt and say whether it succeeded, and a fixed list of exam starts. The loop, its constants and the order of its random draws did not change, so `reference/golden/trainer.json` still matches without being rebuilt.
+
+Two names changed to keep "test" for the new Test step: the 60 fixed starts checked every 5 rounds are now called check starts, and the 95% at which training stops is `STOP_AT_SUCCESS`. Reaching it ends practice. It no longer wins the level.
+
+Winning now takes a Test: `exam` plays a fixed handful of starts the brain did not practise on, and the level is passed when enough of them succeed. For Spinny the exam is 5 new starts on the same lot, from a fixed seed, and 4 of 5 must park. Moving the cones and the bay for the Test is a later piece.
+
+`train_spinny.py` no longer prints the crashed and loops columns, because the trainer now reports only the score and the share of successes. It prints the Test result after training instead.

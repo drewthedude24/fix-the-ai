@@ -1,6 +1,6 @@
 import type { Progress } from '../levels/types'
 
-/** Same as TEST_EVERY in trainer.ts: a report every 5 practice rounds. */
+/** Same as CHECK_EVERY in trainer.ts: a report every 5 practice rounds. */
 const REPORT_EVERY = 5
 
 /** The one that succeeded more often. On a tie, the one with the higher score. */
