@@ -6,6 +6,7 @@ import {
   insideLines,
   isParked,
   newCar,
+  newLot,
   rayDistance,
   senses,
 } from './parkingLot'
@@ -19,9 +20,25 @@ golden.new_cars.forEach((c) => {
   })
 })
 
+golden.new_lots.forEach((c) => {
+  test(`new lot for seed ${c.seed} matches Python`, () => {
+    const lot = newLot(makeRandom(c.seed))
+    expect(lot.spotX).toBeCloseTo(c.lot.spotX, 9)
+    expect(lot.spotY).toBeCloseTo(c.lot.spotY, 9)
+    lot.parkedCar.forEach((n, j) =>
+      expect(n).toBeCloseTo(c.lot.parkedCar[j], 9),
+    )
+    expect(lot.cones).toHaveLength(c.lot.cones.length)
+    lot.cones.forEach(([x, y], j) => {
+      expect(x).toBeCloseTo(c.lot.cones[j][0], 9)
+      expect(y).toBeCloseTo(c.lot.cones[j][1], 9)
+    })
+  })
+})
+
 golden.rays.forEach((c, i) => {
   test(`ray ${i} matches Python`, () => {
-    expect(rayDistance(c.x, c.y, c.angle)).toBeCloseTo(c.distance, 9)
+    expect(rayDistance(c.lot, c.x, c.y, c.angle)).toBeCloseTo(c.distance, 9)
   })
 })
 
@@ -34,6 +51,7 @@ golden.cars.forEach((c, i) => {
       speed: c.speed,
       turned: 0,
       crashed: false,
+      lot: c.lot,
     }
     expect(hasCrashed(car)).toBe(c.crashed)
     expect(insideLines(car)).toBeCloseTo(c.inside, 9)
