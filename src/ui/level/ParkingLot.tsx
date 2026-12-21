@@ -6,20 +6,15 @@ import {
   BODY_RADIUS,
   CIRCLE_GAP,
   CONE_RADIUS,
-  CONES,
   isParked,
   LAYER_SIZES,
   LOT_HEIGHT,
   LOT_WIDTH,
-  newCar,
-  PARKED_CAR,
   RAY_ANGLES,
   rayDistance,
   senses,
   SPOT_HALF_LENGTH,
   SPOT_HALF_WIDTH,
-  SPOT_X,
-  SPOT_Y,
   STEPS_PER_ATTEMPT,
   step,
   type Car,
@@ -32,8 +27,6 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // The painted bay is wide enough for the whole car body, not just its middle line.
 const BAY_HALF_WIDTH = SPOT_HALF_WIDTH + BODY_RADIUS
-const BAY_LEFT = SPOT_X - SPOT_HALF_LENGTH
-const BAY_RIGHT = SPOT_X + SPOT_HALF_LENGTH
 
 /** A car seen from above, pointing right (+x), centred on 0, 0. */
 function drawCar(
@@ -188,11 +181,14 @@ function draw(
   ctx.fill()
 
   // The bay: a soft glowing target, a painted outline open on the left, and a big P.
+  const { spotX, spotY, parkedCar, cones } = car.lot
+  const bayLeft = spotX - SPOT_HALF_LENGTH
+  const bayRight = spotX + SPOT_HALF_LENGTH
   const glow = CALM ? 0.25 : 0.2 + 0.08 * Math.sin(now / 400)
   ctx.fillStyle = `rgb(93 202 165 / ${glow})`
   ctx.fillRect(
-    BAY_LEFT,
-    SPOT_Y - BAY_HALF_WIDTH,
+    bayLeft,
+    spotY - BAY_HALF_WIDTH,
     2 * SPOT_HALF_LENGTH,
     2 * BAY_HALF_WIDTH,
   )
@@ -200,24 +196,26 @@ function draw(
   ctx.lineWidth = 0.18
   ctx.lineJoin = 'round'
   ctx.beginPath()
-  ctx.moveTo(BAY_LEFT, SPOT_Y - BAY_HALF_WIDTH)
-  ctx.lineTo(BAY_RIGHT, SPOT_Y - BAY_HALF_WIDTH)
-  ctx.lineTo(BAY_RIGHT, SPOT_Y + BAY_HALF_WIDTH)
-  ctx.lineTo(BAY_LEFT, SPOT_Y + BAY_HALF_WIDTH)
+  ctx.moveTo(bayLeft, spotY - BAY_HALF_WIDTH)
+  ctx.lineTo(bayRight, spotY - BAY_HALF_WIDTH)
+  ctx.lineTo(bayRight, spotY + BAY_HALF_WIDTH)
+  ctx.lineTo(bayLeft, spotY + BAY_HALF_WIDTH)
   ctx.stroke()
   ctx.fillStyle = 'rgb(255 255 255 / 55%)'
   ctx.font = '800 2.2px system-ui, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillText('P', SPOT_X + 0.8, SPOT_Y + 0.1)
+  ctx.fillText('P', spotX + 0.8, spotY + 0.1)
 
-  // The blue car's stall, painted fainter so the bay stands out.
-  const [left, top, right, bottom] = PARKED_CAR
+  // The blue car's stall, above or below the bay, painted fainter so the bay stands out.
+  const [left, top, right, bottom] = parkedCar
+  const above = top < spotY
+  const stallEdge = above ? top - 0.5 : bottom + 0.5
   ctx.strokeStyle = 'rgb(243 244 246 / 45%)'
   ctx.beginPath()
-  ctx.moveTo(BAY_LEFT, top - 0.5)
-  ctx.lineTo(BAY_RIGHT, top - 0.5)
-  ctx.lineTo(BAY_RIGHT, SPOT_Y - BAY_HALF_WIDTH)
+  ctx.moveTo(bayLeft, stallEdge)
+  ctx.lineTo(bayRight, stallEdge)
+  ctx.lineTo(bayRight, spotY + (above ? -1 : 1) * BAY_HALF_WIDTH)
   ctx.stroke()
 
   ctx.save()
@@ -225,7 +223,7 @@ function draw(
   drawCar(ctx, (right - left) / 2, (bottom - top) / 2, '#85b7eb', '#185fa5')
   ctx.restore()
 
-  for (const [x, y] of CONES) {
+  for (const [x, y] of cones) {
     ctx.fillStyle = 'rgb(0 0 0 / 30%)'
     ctx.beginPath()
     ctx.arc(x + 0.12, y + 0.2, CONE_RADIUS, 0, 2 * Math.PI)
@@ -256,7 +254,7 @@ function draw(
     ctx.fillStyle = 'rgb(255 255 255 / 50%)'
     ctx.lineWidth = 0.06
     for (const a of RAY_ANGLES) {
-      const d = rayDistance(car.x, car.y, car.angle + a)
+      const d = rayDistance(car.lot, car.x, car.y, car.angle + a)
       const x = car.x + d * Math.cos(car.angle + a)
       const y = car.y + d * Math.sin(car.angle + a)
       ctx.beginPath()
@@ -314,7 +312,7 @@ export default function ParkingLot({
     const element = canvas.current!
     const ctx = element.getContext('2d')!
     let seed = 1
-    let car = newCar(makeRandom(seed))
+    let car = world.newStart(makeRandom(seed), latest.current.settings)
     let trail: number[][] = []
     let brain = latest.current.weights
     let ticks = 0
@@ -333,7 +331,9 @@ export default function ParkingLot({
         results = []
         reported = false
         brain = latest.current.weights
-        car = testing ? { ...examStarts[0] } : newCar(makeRandom(++seed))
+        car = testing
+          ? { ...examStarts[0] }
+          : world.newStart(makeRandom(++seed), latest.current.settings)
         trail = []
         ticks = 0
         pauseUntil = 0
@@ -345,7 +345,7 @@ export default function ParkingLot({
       }
       if (brain && now >= pauseUntil) {
         if (over && !testing) {
-          car = newCar(makeRandom(++seed))
+          car = world.newStart(makeRandom(++seed), latest.current.settings)
           trail = []
           ticks = 0
         } else if (over && results.length < examStarts.length) {
