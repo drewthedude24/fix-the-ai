@@ -1,7 +1,10 @@
+import json
 import math
 
 import golf
 from golf import NO_WATER, Ball, Hole, made_par, new_hole, senses, shoot, water_on_the_way
+from golden_files import GOLDEN_DIR, same
+from make_golden_golf import build_golf
 from rng import make_random
 
 # A straight hole: tee at (4, 11), flag at (34, 11). The pond sits on the line at x = 20.
@@ -71,3 +74,9 @@ def test_new_holes_keep_the_tee_left_and_the_flag_right():
 
 def test_exam_holes_are_the_same_every_time():
     assert golf.exam_starts(BROKEN) == golf.exam_starts(BROKEN)
+
+
+# If this fails, run `python3 reference/make_golden_golf.py` and commit the JSON.
+def test_golf_golden_file_is_up_to_date():
+    with open(GOLDEN_DIR / "golf.json") as file:
+        assert same(json.load(file), build_golf())
