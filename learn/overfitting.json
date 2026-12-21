@@ -1,0 +1,53 @@
+{
+  "id": "overfitting",
+  "title": "Overfitting",
+  "summary": "An AI can ace its practice and still fail anything new, because it memorised the practice instead of learning the job.",
+  "sections": [
+    {
+      "heading": "Practice, then a Test",
+      "picture": "kitchen-practice",
+      "paragraphs": [
+        "First Cheddar practises: he runs from his hole and earns points for finding cheese.",
+        "Then comes the Test, with the cheese in spots he never practised on."
+      ]
+    },
+    {
+      "heading": "Practice was always the same",
+      "picture": "kitchen-corner",
+      "paragraphs": [
+        "With 1 cheese spot, the cheese sat in the same far corner every time.",
+        "Running to that corner scored full points, so that is what he learned."
+      ]
+    },
+    {
+      "heading": "The Test found out",
+      "picture": "kitchen-test",
+      "paragraphs": [
+        "Cheese somewhere new, and he still sprints to the empty corner.",
+        "Practice looked perfect. The Test failed."
+      ]
+    },
+    {
+      "heading": "Practise on more spots",
+      "picture": "kitchen-fixed",
+      "paragraphs": [
+        "With 4 or more spots, no single route wins.",
+        "Sniffing out the cheese is the only thing that works everywhere, so now he learns that."
+      ]
+    },
+    {
+      "heading": "It has a name",
+      "paragraphs": [
+        "This is called overfitting: the AI fits its practice so closely that it gets new things wrong.",
+        "That is why real AI is always judged on a test set it never trained on."
+      ]
+    }
+  ],
+  "simplified": "Cheddar learns with an evolution strategy: each round the computer tries many small random changes to his brain and keeps moving toward the ones that found cheese more. His nose only works up close, and his brain also knows where he is on the floor, so memorising a route is easy for him. Real AI overfits in subtler ways, with far bigger brains and far more data.",
+  "sources": [
+    {
+      "label": "Google, Machine Learning Crash Course: Overfitting",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting"
+    }
+  ]
+}
